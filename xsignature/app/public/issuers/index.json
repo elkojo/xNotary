@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-16",
+  "asOf": "2026-11-30",
   "source": "https://ec.europa.eu/tools/lotl/eu-lotl.xml",
   "outsideEu": {
     "CH": "https://trustedlist.tsl-switzerland.ch/tsl-ch.xml",
@@ -62,14 +62,14 @@
       "sequence": "54"
     },
     "CZ": {
-      "issued": "2026-09-14T13:30:00Z",
-      "next": "2027-03-14T14:30:00Z",
-      "sequence": "182"
+      "issued": "2026-11-27T15:00:00Z",
+      "next": "2027-05-25T14:00:00Z",
+      "sequence": "183"
     },
     "DE": {
-      "issued": "2026-10-08T07:30:00Z",
-      "next": "2027-04-08T07:30:00Z",
-      "sequence": "162"
+      "issued": "2026-11-24T08:30:00Z",
+      "next": "2027-05-24T07:30:00Z",
+      "sequence": "163"
     },
     "DK": {
       "issued": "2026-11-12T12:21:57Z",
@@ -102,9 +102,9 @@
       "sequence": "184"
     },
     "HR": {
-      "issued": "2026-08-28T10:00:00Z",
-      "next": "2027-02-28T11:00:00Z",
-      "sequence": "69"
+      "issued": "2026-11-27T13:10:00Z",
+      "next": "2027-05-27T12:10:00Z",
+      "sequence": "70"
     },
     "HU": {
       "issued": "2026-10-19T11:00:00Z",
@@ -132,9 +132,9 @@
       "sequence": "49"
     },
     "LT": {
-      "issued": "2026-09-15T10:42:26Z",
-      "next": "2027-03-15T11:42:26Z",
-      "sequence": "92"
+      "issued": "2026-11-16T11:57:11Z",
+      "next": "2027-05-16T10:57:11Z",
+      "sequence": "93"
     },
     "LU": {
       "issued": "2026-11-10T06:35:14Z",
@@ -152,9 +152,9 @@
       "sequence": "56"
     },
     "NL": {
-      "issued": "2026-06-26T09:30:00Z",
-      "next": "2026-12-26T10:30:00Z",
-      "sequence": "79"
+      "issued": "2026-11-26T15:45:00Z",
+      "next": "2027-05-26T14:45:00Z",
+      "sequence": "80"
     },
     "NO": {
       "issued": "2026-11-09T14:29:48Z",
@@ -187,9 +187,9 @@
       "sequence": "86"
     },
     "SK": {
-      "issued": "2026-09-18T12:00:00Z",
-      "next": "2026-12-30T12:00:00Z",
-      "sequence": "146"
+      "issued": "2026-11-26T12:00:00Z",
+      "next": "2027-05-03T12:00:00Z",
+      "sequence": "147"
     }
   },
   "unverified": [
@@ -197,6 +197,7 @@
     "UA"
   ],
   "fromCommissionCopy": [
+    "CY",
     "EE"
   ],
   "missing": []
