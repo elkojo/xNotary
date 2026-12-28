@@ -16,6 +16,7 @@
   import { TASKS, pageHref } from '../src/site/services';
   import { JOURNEYS, NODES, examplesChecked, journeyOf, situationsIn, stageOf, trail, type NodeId, type Place } from '../src/site/situations';
   import HubFooter from './HubFooter.svelte';
+  import ProviderGuide from './ProviderGuide.svelte';
 
   let menu = $state<'services' | 'tasks' | null>(null);
   /** The flag and code drawn beside a destination's name (R2). Outside the EU has no one code. */
@@ -225,6 +226,7 @@
                 {/if}
                 <p class="situation-why-reason">{node.why}</p>
               </details>
+              {#if node.guide}<ProviderGuide />{/if}
               {#if node.examples?.length}
                 <!--
                   Who does the step this site cannot, as examples (R3). The note is one visible line,

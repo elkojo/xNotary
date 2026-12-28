@@ -141,6 +141,21 @@ describe('what it may say', () => {
     expect((NODES['kyc-remote'] as Outcome).light).toBe('assisted');
   });
 
+  it('never offers the lawyer route without its electronic identity, or as what every lawyer does', () => {
+    for (const id of ['official-nocert', 'poa-deed']) {
+      expect(textOf(NODES[id]), id).toMatch(/lawyer who offers eLegalizace/);
+      expect(textOf(NODES[id]), id).toMatch(/electronic identity at the high level or a bank identity \(§ 25d/);
+    }
+    expect(textOf(NODES['poa-deed'])).toMatch(/Agree the route first with the notary/);
+  });
+
+  it('never says the land registry will accept a contract', () => {
+    const text = textOf(NODES['property-contract']);
+    expect(text).not.toMatch(/will (be )?accept/i);
+    expect(text).toMatch(/which it cannot check/);
+    expect(text).toMatch(/it is not a qualified one/);
+  });
+
   it('keeps the picture apart from a signature, and a timestamp apart from a certified copy', () => {
     expect(textOf(NODES['sign-picture'])).toMatch(/proves nothing/);
     expect(textOf(NODES['copy-what'])).toMatch(/not a certified copy/);

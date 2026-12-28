@@ -56,6 +56,9 @@ calendars, carrying a 32-byte digest.
    `why`, every `sources` entry with `checked`, and `notAdvice`. If `examples` is non-empty, list
    them **with `examplesNote`**, its `{checked}` replaced by the oldest example's date. Never
    present an example as the only way or as recommended.
+   If `guide` is true, ask `providerGuide.question`, then list the providers whose `accepts` includes
+   that country, in the order given, **with `providerGuide.note`** (`{checked}` as above) and `method`
+   if asked. A null fact is "not known". A provider with only `askFirst` for that country has no rank.
 6. For a tool in `go`, give the link (`href` on the site's origin) and let the person do it there.
 
 To hand over instead of walking it yourself: `https://xnotary.digital/situations/#<journey or

@@ -378,14 +378,14 @@ describe('counter-signing: a second party signing the same document', () => {
     expect(bob.covers).toBeGreaterThan(alice.covers);
   }, 60_000);
 
-  it('is destroyed — not merely invalidated — by a rewrite', async () => {
+  it('no longer matches after a rewrite', async () => {
     // The reason nothing may be drawn on a signed page. The writer reassembles
-    // the file, and the signature dictionaries do not come back.
+    // the file, and the stretches the signature names are not there any more.
     const { PDFDocument } = await import('@cantoo/pdf-lib');
     const first = await applyCertificateSignature(await blank(), identity);
     expect(await checkSignatures(first.bytes)).toHaveLength(1);
 
     const reloaded = await PDFDocument.load(first.bytes, { updateMetadata: false });
-    expect(await checkSignatures(await reloaded.save())).toHaveLength(0);
+    expect((await checkSignatures(await reloaded.save())).map((c) => c.verdict)).toEqual(['altered']);
   }, 60_000);
 });

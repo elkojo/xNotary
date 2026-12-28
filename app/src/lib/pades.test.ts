@@ -12,6 +12,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 
 import { parsePades } from './pades';
@@ -239,5 +240,24 @@ describe('qualified claims', () => {
       qcTypeEsign: true,
       nonRepudiation: true,
     });
+  });
+});
+
+describe('a signed file another program saved again', () => {
+  for (const useObjectStreams of [true, false]) {
+    it(`is not reported as unsigned, ${useObjectStreams ? 'with' : 'without'} compressed objects`, async () => {
+      const doc = await PDFDocument.load(fixture('cert1-signed-once.pdf'), { updateMetadata: false });
+      const { signatures, errors } = await parsePades(await doc.save({ useObjectStreams }));
+
+      expect(signatures).toEqual([]);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toContain('another program saved it again');
+    });
+  }
+
+  it('adds nothing to a countersigned file left as it was', async () => {
+    const { signatures, errors } = await parsePades(fixture('cert1-countersigned.pdf'));
+    expect(signatures).toHaveLength(2);
+    expect(errors).toEqual([]);
   });
 });

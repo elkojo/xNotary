@@ -24,6 +24,7 @@ import {
 } from 'pkijs';
 
 import { bytesEqual, toHex } from './hash';
+import { countDisplaced } from './pades-displaced';
 
 /** OIDs we care about. */
 const OID = {
@@ -187,9 +188,11 @@ function findSignatureSlots(pdf: Uint8Array): Array<{ byteRange: number[]; conte
     if (!(gapEnd > gapStart) || gapEnd > pdf.length) continue;
 
     const gap = text.slice(gapStart, gapEnd);
-    const open = gap.indexOf('<');
-    const close = gap.lastIndexOf('>');
-    if (open === -1 || close <= open) continue;
+    const open = gap.search(/\S/);
+    const close = gap.trimEnd().length - 1;
+    // The range has to skip the hex string and nothing else. When it does not, the file was
+    // written out again around the signature, which `countDisplaced` reports.
+    if (gap[open] !== '<' || gap[close] !== '>' || close <= open) continue;
 
     const hex = gap.slice(open + 1, close).replace(/[^0-9a-fA-F]/g, '');
     const even = hex.length % 2 === 0 ? hex : hex.slice(0, -1);
@@ -328,8 +331,15 @@ export async function parsePades(pdf: Uint8Array): Promise<PadesParseResult> {
     }
   }
 
+  const displaced = await countDisplaced(pdf, new Set(slots.map((slot) => slot.byteRange.join(' '))));
+  for (let i = 0; i < displaced; i++) errors.push(DISPLACED);
+
   return { signatures: resolveCoverage(drafts, pdf.length), errors };
 }
+
+const DISPLACED =
+  'A signature in it no longer matches this file: the file has changed since it was signed, or another ' +
+  'program saved it again. Ask for the file exactly as it was signed.';
 
 /** A parsed signature before the cross-signature coverage pass. */
 type SignatureDraft = Omit<PadesSignature, 'warnings' | 'supersededBy'> & {

@@ -11,6 +11,7 @@
    * it did not. It can say the file has not changed and the token is sound; it
    * cannot say the authority deserves to be believed, and it does not imply it.
    */
+  import { untrack } from 'svelte';
   import Info from '../../../../app/src/site/Info.svelte';
   import { formatBytes } from '../../../../app/src/site/size';
   import { downloadBlob } from '../lib/signature/download';
@@ -18,11 +19,17 @@
   import { readFolder } from '../lib/document/verify/asic/folder';
   import type { CheckedContainer, ContainerFile, ContainerSignature } from '../lib/document/verify/asic/types';
   import { ContainerRefused, looksLikeZip, printable, savedName } from '../lib/document/verify/asic/zip';
+  import { tally } from '../lib/document/verify/tally';
   import { checkSignatures, type CheckedSignature } from '../lib/document/verify/verify';
   import { siteDirectory } from '../lib/document/certificate/read/directory';
   import { confirmedTimeAuthority } from '../lib/document/verify/trust';
   import type { Certificate } from 'pkijs';
+  import LandRegistry from './LandRegistry.svelte';
+  import SaveReport from './SaveReport.svelte';
   import SignerChecks from './SignerChecks.svelte';
+  import { identifiersOf } from '../lib/document/verify/identifiers';
+  import type { Condition } from '../lib/document/verify/land-registry';
+  import { buildReport, insideOf, type CheckReport, type ReportedResult, type SignerFindings } from '../lib/document/verify/report';
 
   /** Which archive timestamps' authorities are on a verified list, granted at the time they state. */
   let listedAuthorities = $state<Set<Certificate>>(new Set());
@@ -68,11 +75,95 @@
   let checking = $state(false);
   let checked = $state<CheckedSignature[] | null>(null);
   let opened = $state<CheckedContainer | null>(null);
+  /** What was opened, kept for its digest in the report. Null for a folder, which has no bytes of its own. */
+  let fileBytes: Uint8Array | null = null;
+  /** What SignerChecks says about each result, in their order. */
+  let findings = $state.raw<Readonly<Record<number, SignerFindings>>>({});
+  let landLines = $state.raw<readonly Condition[] | null>(null);
   let error = $state('');
   let over = $state(false);
   let fileInput = $state<HTMLInputElement | null>(null);
 
+  const heard = (index: number) => (one: SignerFindings) => {
+    findings = { ...untrack(() => findings), [index]: one };
+  };
+
+  function forget() {
+    checked = null;
+    opened = null;
+    fileBytes = null;
+    findings = {};
+    landLines = null;
+  }
+
+  const hexOf = (bytes: Uint8Array): string => [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const sha256 = async (bytes: Uint8Array): Promise<string> => hexOf(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.slice().buffer)));
+
+  async function reported(one: CheckedSignature | ContainerSignature, title: string, index: number): Promise<ReportedResult> {
+    const inPdf = 'coversToEndOfFile' in one;
+    const { certificate } = one;
+    return {
+      title,
+      kind: (inPdf ? one.isTimestamp : one.form === 'timestamp') ? 'timestamp' : 'signature',
+      verdict: one.verdict,
+      detail: one.detail,
+      signedBy: one.signedBy,
+      issuedBy: one.issuedBy,
+      statedTime: one.time?.toISOString() ?? null,
+      coversToEndOfFile: inPdf && !one.displaced ? one.coversToEndOfFile : null,
+      coversFiles: inPdf ? null : one.covers,
+      certificate: certificate
+        ? {
+            serial: hexOf(certificate.serialNumber.valueBlock.valueHexView),
+            notBefore: certificate.notBefore.value.toISOString(),
+            notAfter: certificate.notAfter.value.toISOString(),
+            sha256: await sha256(new Uint8Array(certificate.toSchema().toBER(false))),
+          }
+        : null,
+      identifiers: certificate ? identifiersOf(certificate).map((identifier) => identifier.kind) : [],
+      findings: findings[index],
+    };
+  }
+
+  async function makeReport(): Promise<CheckReport> {
+    const bytes = fileBytes;
+    const all = checked ?? opened!.signatures;
+    return buildReport({
+      made: new Date().toISOString(),
+      tool: { name: 'xSignature', version: __APP_VERSION__, build: __BUILD_ID__ },
+      file: { name: fileName, bytes: bytes?.length ?? null, sha256: bytes ? await sha256(bytes) : null, kind: checked ? 'pdf' : 'container' },
+      summary: counted,
+      results: await Promise.all(all.map((one, index) => reported(one, checked ? pdfTitles[index] : titleOf(index), index))),
+      filesInside: opened ? insideOf(opened.files) : null,
+      landRegistry: landLines,
+    });
+  }
+
+  /** Nothing half-checked is saved: every result has to have settled first. */
+  const settled = $derived.by(() => {
+    const count = checked?.length ?? opened?.signatures.length ?? 0;
+    return authorities !== 'asking' && Array.from({ length: count }, (_, index) => findings[index]?.settled).every(Boolean);
+  });
+
   const found = $derived(checked?.length ?? opened?.signatures.length ?? null);
+
+  const counted = $derived(
+    tally([
+      ...(checked ?? []).map((one) => ({
+        isTimestamp: one.isTimestamp,
+        matches: one.verdict === 'intact' ? ('yes' as const) : one.verdict === 'altered' ? ('no' as const) : ('unknown' as const),
+      })),
+      ...(opened?.signatures ?? []).map((one) => ({
+        isTimestamp: one.form === 'timestamp',
+        matches: one.verdict === 'intact' ? ('yes' as const) : one.verdict === 'altered' ? ('no' as const) : ('unknown' as const),
+      })),
+    ]),
+  );
+  /** "Signature 2", when there is more than one of anything to tell apart. */
+  const pdfTitles = $derived(
+    (checked ?? []).map((one, index) => `${one.isTimestamp ? 'Timestamp' : 'Signature'}${(checked?.length ?? 0) > 1 ? ` ${index + 1}` : ''}`),
+  );
+  const notAsSigned = $derived((checked ?? []).filter((one) => one.verdict === 'altered'));
 
   /** Which opening is current, so that a slow earlier check cannot land on a later file. */
   let opening = 0;
@@ -81,8 +172,7 @@
     if (!file) return;
     const mine = ++opening;
     fileName = file.name;
-    checked = null;
-    opened = null;
+    forget();
     error = '';
     checking = true;
 
@@ -90,6 +180,7 @@
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (mine !== opening) return;
       fileSize = bytes.length;
+      fileBytes = bytes;
       // By content, not by name: real containers arrive called `.zip`.
       if (looksLikePdf(bytes)) {
         const result = await checkSignatures(bytes);
@@ -115,8 +206,7 @@
   async function takeFolder(folder: FileSystemDirectoryEntry) {
     const mine = ++opening;
     fileName = folder.name;
-    checked = null;
-    opened = null;
+    forget();
     error = '';
     checking = true;
     try {
@@ -143,8 +233,7 @@
   function clear() {
     opening += 1;
     checking = false;
-    checked = null;
-    opened = null;
+    forget();
     error = '';
     fileName = '';
     if (fileInput) fileInput.value = '';
@@ -211,7 +300,7 @@
                 {#if checking}
                   Checking…
                 {:else if found !== null}
-                  {found === 0 ? 'No timestamp or signature found' : `${found} found`}
+                  {found === 0 ? 'No timestamp or signature found' : counted}
                 {/if}
               </div>
             </div>
@@ -220,6 +309,9 @@
                 Check a different file
               </button>
             </div>
+            {#if checked}
+              <LandRegistry results={checked} titles={pdfTitles} bind:lines={landLines} />
+            {/if}
           {:else}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <label
@@ -494,6 +586,8 @@
               <SignerChecks
                 {signature}
                 holds={signature.verdict === 'intact'}
+                stampedAt={signature.time}
+                onfindings={heard(index)}
                 signerClock={signature.time}
                 carriedRevocation={signature.revocation}
                 carriedEvidence={signature.carriedEvidence}
@@ -552,13 +646,25 @@
           {/each}
         {/if}
 
+        {#if notAsSigned.length > 0}
+          <div class="flow-panel">
+            <h2 class="panel-title">Ask for the file exactly as it was signed</h2>
+            <p class="panel-copy">
+              A name or a picture on the page is not a digital signature, so it does not replace one that no
+              longer matches.<Info
+                >Printing to PDF, compressing, merging, or opening the file and saving it again can write every
+                byte anew, even when the pages look the same. The signature then describes a file that is no
+                longer here. The copy its signer saved should still match, so ask for that one, and pass it on
+                without saving it from another program. This check cannot tell a harmless new copy from a
+                changed text.</Info
+              >
+            </p>
+          </div>
+        {/if}
+
         {#each checked ?? [] as result, index}
           <div class="flow-panel">
-            <h2 class="panel-title">
-              {result.isTimestamp ? 'Timestamp' : 'Signature'}{(checked?.length ?? 0) > 1
-                ? ` ${index + 1}`
-                : ''}
-            </h2>
+            <h2 class="panel-title">{pdfTitles[index]}</h2>
 
             {#if result.verdict === 'intact'}
               <div class="notice ok">
@@ -570,7 +676,7 @@
 </div>
             {:else if result.verdict === 'altered'}
               <div class="notice bad">
-                <strong>This document has been changed.</strong>
+                <strong>This is not the file that was {result.isTimestamp ? 'stamped' : 'signed'}.</strong>
                 {result.detail}
               </div>
             {:else if result.verdict === 'broken'}
@@ -611,6 +717,7 @@
                   </strong>
                 </div>
               {/if}
+              {#if !result.displaced}
               <div>
                 <span>Covers</span>
                 <strong>
@@ -630,17 +737,20 @@
                   {/if}
                 </strong>
               </div>
+              {/if}
             </div>
 
             <SignerChecks
               signature={result}
               holds={result.verdict === 'intact'}
+              stampedAt={result.time}
+              onfindings={heard(index)}
               signerClock={result.isTimestamp ? null : result.time}
               isTimestamp={result.isTimestamp}
               judge="your PDF reader"
               goTo="open the file in a PDF reader for that"
             >
-              {#if !result.coversToEndOfFile}
+              {#if !result.coversToEndOfFile && !result.displaced}
                 {@const next = (checked ?? [])[index + 1]}
                 {#if next && next.covers > result.covers}
                   <!--
@@ -682,6 +792,10 @@
             </SignerChecks>
           </div>
         {/each}
+
+        {#if found}
+          <SaveReport make={settled ? makeReport : null} {fileName} />
+        {/if}
       </div>
     </div>
   </div>

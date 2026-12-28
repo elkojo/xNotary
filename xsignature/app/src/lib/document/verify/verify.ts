@@ -37,6 +37,7 @@ import type { Certificate, SignedData } from 'pkijs';
 import type { ChainLink } from '../certificate/read/chain';
 import { digestedBytes } from '../timestamp/byte-range';
 import type { CertificateClaims } from './claims';
+import { findDisplaced } from './displaced';
 import { findSignatures, isDocumentTimestamp, type FoundSignature } from './find';
 import {
   NO_SIGNER,
@@ -139,6 +140,11 @@ export interface CheckedSignature {
   /** Every one it carries: anyone can add one, so the screen looks for a listed authority's. */
   readonly timestamps: readonly AttachedTimestamp[];
   readonly coversToEndOfFile: boolean;
+  /**
+   * The whole file was written out again after this was made, so what it covered cannot be
+   * pointed at any more. Such a one never holds, and `covers` is 0.
+   */
+  readonly displaced: boolean;
   /** How much of the file this one covers, in bytes. */
   readonly covers: number;
   /** In the app's own voice, for when the verdict is not 'intact'. */
@@ -148,7 +154,8 @@ export interface CheckedSignature {
 /** Everything the file claims, checked. */
 export async function checkSignatures(pdf: Uint8Array): Promise<CheckedSignature[]> {
   const found = findSignatures(pdf);
-  return Promise.all(found.map((signature) => checkOne(pdf, signature)));
+  const displaced = await findDisplaced(pdf, found);
+  return Promise.all([...found, ...displaced].map((signature) => checkOne(pdf, signature)));
 }
 
 async function checkOne(pdf: Uint8Array, signature: FoundSignature): Promise<CheckedSignature> {
@@ -162,6 +169,7 @@ async function checkOne(pdf: Uint8Array, signature: FoundSignature): Promise<Che
     location: signature.location,
     name: signature.name,
     coversToEndOfFile: signature.coversToEndOfFile,
+    displaced: signature.displaced === true,
     covers: signature.byteRange[1] + signature.byteRange[3],
   };
 
@@ -230,7 +238,7 @@ async function checkOne(pdf: Uint8Array, signature: FoundSignature): Promise<Che
   // says, and a real certificate copied onto a forgery must not collect a list's approval.
   const unproven = { ...shared, ...NO_SIGNER, certificateCount: described.certificateCount, time: null, policy: null, timestamp: null, timestamps: [] };
   const stamp = isTimestamp ? await readTimestampToken(signed, covered) : null;
-  const outcome = isTimestamp
+  const checkedAs = isTimestamp
     ? stamp?.standing === 'holds'
       ? 'holds'
       : stamp?.standing === 'other-signature'
@@ -239,6 +247,8 @@ async function checkOne(pdf: Uint8Array, signature: FoundSignature): Promise<Che
           ? 'bad-signature'
           : 'cannot-check'
     : await checkSigner(signed, 0, covered);
+  // A displaced one was checked against no bytes, so holding over those would say nothing.
+  const outcome = checkedAs === 'holds' && signature.displaced ? 'digest-mismatch' : checkedAs;
 
   // What was signed names another certificate: the one here was put there afterwards.
   if (!isTimestamp && described.certificate && (await signingCertificateBinding(signed, 0, described.certificate)) === 'unbound') {
@@ -283,8 +293,8 @@ async function checkOne(pdf: Uint8Array, signature: FoundSignature): Promise<Che
         ...described,
         verdict: 'altered',
         detail: isTimestamp
-          ? 'This file has changed since it was timestamped. The timestamp describes different bytes than the ones here.'
-          : 'This file has changed since it was signed. The signature describes different bytes than the ones here.',
+          ? 'This file has changed since it was timestamped, or another program saved it again.'
+          : 'This file has changed since it was signed, or another program saved it again.',
       };
   }
 }

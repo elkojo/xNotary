@@ -83,7 +83,7 @@ flowchart LR
   property_what{"What do you need to sign?"}
   property_what -- "A purchase contract for the land registry" --> property_contract
   property_what -- "A draft or a document for my lawyer" --> sign_setup
-  property_contract["Ask your lawyer or the land registry which form it needs"]:::assisted
+  property_contract["Meet the land registry’s conditions, or sign on paper"]:::assisted
   abroad_where{"Where will the document be used?"}
   abroad_where -- "EU Another EU country" --> abroad_ask_eu
   abroad_where -- "WORLD Outside the EU" --> abroad_ask_world
@@ -142,7 +142,7 @@ Where a law requires an officially verified signature, Czech law accepts a recog
 **Why this route:** The document goes to Czechia, a law asks for an officially verified signature, and you have a qualified certificate: that is when § 6(2) of Act 12/2020 Coll. lets a recognised electronic signature stand in for it.
 
 1. Check the exception first. The route does not apply to a power of attorney for an act that needs a public deed, such as a notarial deed (§ 6(3)), and another law may require a particular form.
-2. Register your qualified certificate in the population register through Portál občana (Profile → Certificates). Only its public part goes in, never the key. Some certificates carry identification data that makes this unnecessary: your provider can say.
+2. Register your qualified certificate in the population register through Portál občana (Profile → Certificates). Only its public part goes in, never the key. A certificate that carries the number of your Czech identity document can make this unnecessary, until that document is replaced: Check a signed file shows whether yours does. If the portal is not working, try later: that says nothing against your certificate.
 3. Sign the document with that certificate: with a key file in Sign a PDF here, or with a card or token in its own software. In Czech law, an advanced signature based on a qualified certificate is a recognised electronic signature.
 4. Send it the way the authority asks: through a data box, its electronic filing office, or by e-mail with a recognised electronic signature. The authority checks against the register that the certificate is yours; this site does not, and cannot.
 5. If the office has not handled this before, point them to the DIA guidance listed under Sources, and ask them to check the signature in their own system.
@@ -157,20 +157,23 @@ Sources, checked 2026-10-28:
 
 ### 🟡 with help `official-nocert` — First, get a qualified certificate
 
-It is the one step the online route cannot skip, and a qualified trust service provider does it, not this site.
+The online route rests on it, and a qualified trust service provider issues it, not this site. The last step below is the one way around it.
 
 **Why this route:** The online route rests on a qualified certificate tied to you, and you do not have one yet.
 
 1. Choose a provider listed for Czechia on the EU trust list.
 2. It checks who you are — at a branch, or online with some providers — and issues the certificate as a key file or on a card.
 3. Then follow the route: register the certificate in Portál občana, sign with it, and send the document as the authority asks.
+4. Or, without a qualified certificate, ask a Czech lawyer who offers eLegalizace. They can officially verify your electronic signature by video, if you also identify yourself with an electronic identity at the high level or a bank identity (§ 25d of Act 85/1996 Coll.). Not every lawyer offers it.
 
-Sources, checked 2026-10-28:
+Sources, checked 2026-12-28:
 - [EU trust list: qualified trust service providers](https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls)
 - [DIA: replacing an officially verified signature (§ 6(2), Act 12/2020 Coll.)](https://www.dia.gov.cz/cs/legislativa/eidas-sluzby-vytvarejici-duveru-a-elektronicka-identifikace/informace-pro-uzivatele/pravo-na-nahrazeni-uredne-overeneho-podpisu-dle-ss-6-odst-2-zakona-c-12-2020-sb)
+- [Act 85/1996 Coll., on the legal profession, §§ 25a and 25d](https://www.zakonyprolidi.cz/cs/1996-85)
+- [Czech POINT: lawyers can now verify electronic signatures (eLegalizace)](https://www.czechpoint.gov.cz/public/elegalizaci-nyni-mohou-provadet-advokati/)
 
 Examples (not endorsements):
-- [PostSignum (Česká pošta)](https://www.postsignum.cz/kvalifikovane_certifikaty.html) — qtsp, checked 2026-11-11: Qualified certificates for electronic signatures. The first one is issued at a post office with Czech POINT services, or by a mobile registration authority; a renewal can be requested online.
+- [PostSignum (Česká pošta)](https://www.postsignum.cz/kvalifikovane_certifikaty.html) — qtsp, checked 2026-12-28: Qualified certificates for electronic signatures. The first one is issued online, if you have a Czech ID card with an activated chip and a reader or a MojeID verified at the high level, or at a post office with Czech POINT services.
 - [I.CA (První certifikační autorita)](https://www.ica.cz/zaciname) — qtsp, checked 2026-11-11: Qualified certificates for electronic signatures. Individuals can apply online, with identity checked through the ZealiD app, or at a registration authority. Remote signing, where the provider keeps the key, is a separate service from the certificate.
 
 ### 🔴 in person `official-deed` — This needs a notary
@@ -265,8 +268,6 @@ Sources, checked 2026-10-28:
 - [EU trust list: qualified trust service providers](https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls)
 
 Examples (not endorsements):
-- [PostSignum (Česká pošta)](https://www.postsignum.cz/kvalifikovane_certifikaty.html) — qtsp, checked 2026-11-11: Qualified certificates for electronic signatures. The first one is issued at a post office with Czech POINT services, or by a mobile registration authority; a renewal can be requested online.
-- [I.CA (První certifikační autorita)](https://www.ica.cz/zaciname) — qtsp, checked 2026-11-11: Qualified certificates for electronic signatures. Individuals can apply online, with identity checked through the ZealiD app, or at a registration authority. Remote signing, where the provider keeps the key, is a separate service from the certificate.
 - [Bank iD](https://bankid.cz/lide/podepisujte/) — identity, checked 2026-11-11: Signs with your Czech bank login. Its signature is advanced (zaručený), not qualified: by its own terms, for private matters, while a document for an authority needs a recognised electronic signature.
 
 ### 🟢 online `sign-picture` — Put a picture of your signature on it
@@ -313,12 +314,15 @@ For an act that needs a public deed, the power of attorney needs an officially v
 
 1. Have the signature verified in person, at a notary or a Czech POINT office.
 2. Or ask the notary whether they can verify an electronic signature remotely (§ 74a of the Notarial Code), or whether you can take part in the notarial act by video yourself instead of giving a power of attorney (§ 64a).
-3. Agree the route with the notary first: not every notary offers the remote options.
+3. Or ask a Czech lawyer who offers eLegalizace to verify your electronic signature by video. You also need an electronic identity at the high level or a bank identity (§ 25d of Act 85/1996 Coll.).
+4. Agree the route first with the notary who will draw up the deed: not every notary offers the remote options, or accepts a power of attorney verified this way.
 
-Sources, checked 2026-10-28:
+Sources, checked 2026-12-28:
 - [Act 12/2020 Coll., § 6](https://www.zakonyprolidi.cz/cs/2020-12)
 - [Civil Code, Act 89/2012 Coll., § 441(2)](https://www.zakonyprolidi.cz/cs/2012-89)
 - [Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358)
+- [Act 85/1996 Coll., on the legal profession, §§ 25a and 25d](https://www.zakonyprolidi.cz/cs/1996-85)
+- [Czech POINT: lawyers can now verify electronic signatures (eLegalizace)](https://www.czechpoint.gov.cz/public/elegalizaci-nyni-mohou-provadet-advokati/)
 
 
 ## Prove a file existed (`#proof`)
@@ -406,9 +410,10 @@ Authorised conversion turns a paper document into an electronic one, or the reve
 
 **Why this route:** Only authorised conversion gives the new form the legal force of the original.
 
-1. A Czech POINT office, a notary or another authorised office does it. Bring the original.
+1. A Czech POINT office, a notary or another authorised office does it. So can a lawyer with access to Czech POINT.
+2. A paper original has to be handed over: that part cannot be done by video.
 
-Sources, checked 2026-10-28:
+Sources, checked 2026-12-28:
 - [Act 300/2008 Coll., authorised conversion](https://www.zakonyprolidi.cz/cs/2008-300)
 
 
@@ -443,7 +448,7 @@ Where the register requires an officially verified signature on such a document,
 **Why this route:** The register asks for an officially verified signature, and in Czechia § 6(2) of Act 12/2020 Coll. lets a recognised electronic signature replace it.
 
 1. Check the exception first. The route does not apply to a power of attorney for an act that needs a public deed, such as a notarial deed (§ 6(3)), and another law may require a particular form.
-2. Register your qualified certificate in the population register through Portál občana (Profile → Certificates). Only its public part goes in, never the key. Some certificates carry identification data that makes this unnecessary: your provider can say.
+2. Register your qualified certificate in the population register through Portál občana (Profile → Certificates). Only its public part goes in, never the key. A certificate that carries the number of your Czech identity document can make this unnecessary, until that document is replaced: Check a signed file shows whether yours does. If the portal is not working, try later: that says nothing against your certificate.
 3. Sign the document with that certificate: with a key file in Sign a PDF here, or with a card or token in its own software. In Czech law, an advanced signature based on a qualified certificate is a recognised electronic signature.
 4. Send it the way the authority asks: through a data box, its electronic filing office, or by e-mail with a recognised electronic signature. The authority checks against the register that the certificate is yours; this site does not, and cannot.
 5. If the office has not handled this before, point them to the DIA guidance listed under Sources, and ask them to check the signature in their own system.
@@ -484,14 +489,23 @@ A contract the land registry will act on, and a document for your lawyer, have d
 - A purchase contract for the land registry → `property-contract`
 - A draft or a document for my lawyer → `sign-setup`
 
-### 🟡 with help `property-contract` — Ask your lawyer or the land registry which form it needs
+### 🟡 with help `property-contract` — Meet the land registry’s conditions, or sign on paper
 
-The land registry has its own rules for how a contract is signed, on paper or electronically, and every party has to meet them.
+The Czech land registry publishes what an electronic contract must carry, and every party has to meet it. A contract on paper with officially verified signatures stays possible.
 
 **Why this route:** The land registry sets its own form for a contract it acts on.
 
-1. Ask which signatures it accepts from each party, and whether the contract needs a qualified electronic timestamp.
-2. A timestamp from this site is anchored in Bitcoin: it is evidence of when a file existed, not a qualified timestamp.
+1. Use a PDF or PDF/A. Each party adds a recognised electronic signature to that same file, with its certificate inside (§§ 64 and 65 of Decree 357/2013 Coll.).
+2. Each person’s certificate must carry their name and something that identifies them uniquely. Without it, they confirm the signature at the land registry office. A company has conditions of its own.
+3. Add a qualified electronic timestamp with the last signature or after it, and nothing after that. The Bitcoin timestamp from this site is evidence of when a file existed: it is not a qualified one.
+4. Then open the file in Check a signed file and choose “For the Czech land registry”: it shows which conditions are met, and which it cannot check.
+5. Have a lawyer read the contract before anyone signs. The filing itself is a separate document.
+
+Tools: Check a signed file (`/xsignature/#/check`)
+
+Sources, checked 2026-12-28:
+- [Decree 357/2013 Coll. (cadastral decree), §§ 64 and 65](https://www.zakonyprolidi.cz/cs/2013-357)
+- [ČÚZK: filing for an entry in the land registry electronically](https://cuzk.gov.cz/Katastr-nemovitosti/Zapisy-do-KN/Podani-navrhu-na-vklad-v-elektronicke-podobe.aspx)
 
 
 ## Use a document abroad (`#abroad`)
@@ -597,27 +611,51 @@ Sources, checked 2026-11-11:
 | Outcome | Light | Sources | Checked | Examples |
 |---|---|---|---|---|
 | `official-cz` You may not need a notary at all | 🟢 online | [DIA: replacing an officially verified signature (§ 6(2), Act 12/2020 Coll.)](https://www.dia.gov.cz/cs/legislativa/eidas-sluzby-vytvarejici-duveru-a-elektronicka-identifikace/informace-pro-uzivatele/pravo-na-nahrazeni-uredne-overeneho-podpisu-dle-ss-6-odst-2-zakona-c-12-2020-sb)<br>[Act 12/2020 Coll., § 6](https://www.zakonyprolidi.cz/cs/2020-12)<br>[Portál veřejné správy: registering a qualified certificate in the population register](https://portal.gov.cz/rozcestniky/zapis-kvalifikovaneho-certifikatu-do-registru-obyvatel-RZC-113)<br>[Act 297/2016 Coll., § 6 — the recognised electronic signature](https://www.zakonyprolidi.cz/cs/2016-297) | 2026-10-28 | — |
-| `official-nocert` First, get a qualified certificate | 🟡 with help | [EU trust list: qualified trust service providers](https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls)<br>[DIA: replacing an officially verified signature (§ 6(2), Act 12/2020 Coll.)](https://www.dia.gov.cz/cs/legislativa/eidas-sluzby-vytvarejici-duveru-a-elektronicka-identifikace/informace-pro-uzivatele/pravo-na-nahrazeni-uredne-overeneho-podpisu-dle-ss-6-odst-2-zakona-c-12-2020-sb) | 2026-10-28 | PostSignum (Česká pošta) (qtsp, 2026-11-11)<br>I.CA (První certifikační autorita) (qtsp, 2026-11-11) |
+| `official-nocert` First, get a qualified certificate | 🟡 with help | [EU trust list: qualified trust service providers](https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls)<br>[DIA: replacing an officially verified signature (§ 6(2), Act 12/2020 Coll.)](https://www.dia.gov.cz/cs/legislativa/eidas-sluzby-vytvarejici-duveru-a-elektronicka-identifikace/informace-pro-uzivatele/pravo-na-nahrazeni-uredne-overeneho-podpisu-dle-ss-6-odst-2-zakona-c-12-2020-sb)<br>[Act 85/1996 Coll., on the legal profession, §§ 25a and 25d](https://www.zakonyprolidi.cz/cs/1996-85)<br>[Czech POINT: lawyers can now verify electronic signatures (eLegalizace)](https://www.czechpoint.gov.cz/public/elegalizaci-nyni-mohou-provadet-advokati/) | 2026-12-28 | PostSignum (Česká pošta) (qtsp, 2026-12-28)<br>I.CA (První certifikační autorita) (qtsp, 2026-11-11) |
 | `official-eu` Ask the recipient what they accept | 🟡 with help | [eIDAS Regulation (EU) 910/2014, art. 25](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0910-20240520) | 2026-10-28 | — |
 | `official-deed` This needs a notary | 🔴 in person | [Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358) | 2026-10-28 | — |
 | `official-unsure` First, find out what is required | 🟡 with help | — | — | — |
 | `sign-keyfile` Sign it with your key file | 🟢 online | — | — | — |
 | `sign-card` Use your card's own signing software | 🟡 with help | — | — | — |
-| `sign-nocert` Get a certificate first | 🟡 with help | [EU trust list: qualified trust service providers](https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls) | 2026-10-28 | PostSignum (Česká pošta) (qtsp, 2026-11-11)<br>I.CA (První certifikační autorita) (qtsp, 2026-11-11)<br>Bank iD (identity, 2026-11-11) |
+| `sign-nocert` Get a certificate first | 🟡 with help | [EU trust list: qualified trust service providers](https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls) | 2026-10-28 | Bank iD (identity, 2026-11-11) |
 | `sign-picture` Put a picture of your signature on it | 🟢 online | — | — | — |
 | `poa-private` Sign it and give it to the person | 🟢 online | — | — | — |
-| `poa-deed` Its signature must be verified by an authorised person | 🟡 with help | [Act 12/2020 Coll., § 6](https://www.zakonyprolidi.cz/cs/2020-12)<br>[Civil Code, Act 89/2012 Coll., § 441(2)](https://www.zakonyprolidi.cz/cs/2012-89)<br>[Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358) | 2026-10-28 | — |
+| `poa-deed` Its signature must be verified by an authorised person | 🟡 with help | [Act 12/2020 Coll., § 6](https://www.zakonyprolidi.cz/cs/2020-12)<br>[Civil Code, Act 89/2012 Coll., § 441(2)](https://www.zakonyprolidi.cz/cs/2012-89)<br>[Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358)<br>[Act 85/1996 Coll., on the legal profession, §§ 25a and 25d](https://www.zakonyprolidi.cz/cs/1996-85)<br>[Czech POINT: lawyers can now verify electronic signatures (eLegalizace)](https://www.czechpoint.gov.cz/public/elegalizaci-nyni-mohou-provadet-advokati/) | 2026-12-28 | — |
 | `proof-make` Timestamp the file | 🟢 online | — | — | — |
 | `proof-check` Match the file to its certificate | 🟢 online | — | — | — |
 | `check-pdf` See what the signatures in it claim | 🟢 online | — | — | — |
 | `copy-paper` Have the copy certified in person | 🔴 in person | [Act 21/2006 Coll., on certifying copies and signatures](https://www.zakonyprolidi.cz/cs/2006-21) | 2026-10-28 | — |
-| `copy-convert` Ask for an authorised conversion | 🔴 in person | [Act 300/2008 Coll., authorised conversion](https://www.zakonyprolidi.cz/cs/2008-300) | 2026-10-28 | — |
+| `copy-convert` Ask for an authorised conversion | 🔴 in person | [Act 300/2008 Coll., authorised conversion](https://www.zakonyprolidi.cz/cs/2008-300) | 2026-12-28 | — |
 | `company-deed` This needs a notarial deed | 🟡 with help | [Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358) | 2026-10-28 | — |
 | `company-filing` Sign it with a recognised electronic signature | 🟢 online | [DIA: replacing an officially verified signature (§ 6(2), Act 12/2020 Coll.)](https://www.dia.gov.cz/cs/legislativa/eidas-sluzby-vytvarejici-duveru-a-elektronicka-identifikace/informace-pro-uzivatele/pravo-na-nahrazeni-uredne-overeneho-podpisu-dle-ss-6-odst-2-zakona-c-12-2020-sb)<br>[Act 12/2020 Coll., § 6](https://www.zakonyprolidi.cz/cs/2020-12)<br>[Portál veřejné správy: registering a qualified certificate in the population register](https://portal.gov.cz/rozcestniky/zapis-kvalifikovaneho-certifikatu-do-registru-obyvatel-RZC-113)<br>[Act 297/2016 Coll., § 6 — the recognised electronic signature](https://www.zakonyprolidi.cz/cs/2016-297) | 2026-10-28 | — |
 | `company-authority` Get an official extract from the register | 🟡 with help | [Act 304/2013 Coll., on public registers, §§ 3 and 5](https://www.zakonyprolidi.cz/cs/2013-304)<br>[Ministry of Justice of the Slovak Republic: a legally usable extract from the commercial register](https://www.justice.gov.sk/faq/ako-mozem-ziskat-pravne-pouzitelny-vypis-z-obchodneho-registra/) | 2026-11-11 | — |
-| `property-contract` Ask your lawyer or the land registry which form it needs | 🟡 with help | — | — | — |
+| `property-contract` Meet the land registry’s conditions, or sign on paper | 🟡 with help | [Decree 357/2013 Coll. (cadastral decree), §§ 64 and 65](https://www.zakonyprolidi.cz/cs/2013-357)<br>[ČÚZK: filing for an entry in the land registry electronically](https://cuzk.gov.cz/Katastr-nemovitosti/Zapisy-do-KN/Podani-navrhu-na-vklad-v-elektronicke-podobe.aspx) | 2026-12-28 | — |
 | `abroad-esig-eu` A qualified signature carries across the EU | 🟢 online | [eIDAS Regulation (EU) 910/2014, art. 25](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0910-20240520) | 2026-10-28 | — |
 | `abroad-esig-world` Ask the recipient which signatures they accept | 🟡 with help | — | — | — |
 | `abroad-sworn-eu` This needs a notary | 🔴 in person | [Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358) | 2026-10-28 | — |
 | `abroad-sworn-world` A notary, and usually an apostille | 🔴 in person | [Hague Apostille Convention: member countries](https://www.hcch.net/en/instruments/conventions/status-table/?cid=41)<br>[Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358) | 2026-10-28 | — |
 | `kyc-remote` Use a route the AML Act allows | 🟡 with help | [Act 253/2008 Coll. (AML Act), §§ 8, 8a, 10 and 11](https://www.zakonyprolidi.cz/cs/2008-253) | 2026-11-11 | — |
+
+## Provider guide
+
+A provider must be qualified on an EU trust list and must say that it accepts a document from your country. Those two are conditions and earn no points. The rest is worth up to 100:
+
+- Ease of joining: most for a check in an app, less for a video call or several checks, least for a visit or a card reader. (35)
+- Price of the first signature: most when it is free, then up to €20, then up to €50. (25)
+- Time to the first signature: most for minutes, less for a day. (20)
+- Your own PDF: most when you can sign it on the provider’s site, less when it must be PDF/A or needs a separate program. (15)
+- Language: most for Czech and English, less for one of them. (5)
+
+A fact we could not find is shown as not known and earns nothing. Equal scores go by name.
+
+| Provider | Score | Trusted list | Checked | Accepts |
+|---|---|---|---|---|
+| [Evrotrust](https://evrotrust.com/personal/sign-documents-for-personal-use/) | 100 | BG: Evrotrust Technologies JSC | 2026-12-28 | ID card: AL AT BE BG CH CL CY CZ DE EE ES FI FR GR HR HU IT KE LI LT LU LV MD ME MK MT NL NO PL PT RO SE SI SK SM TR UA XK; passport: AD AL AM AT AU AZ BA BE BG BY CA CH CL CN CU CY CZ DE DK EE EG ES FI FR GB GE GR HR HU IE IL IR IS IT KE KG KZ LI LT LU LV MA MC MD ME MK MT NL NO NZ PH PL PT RO RS RU SE SI SK SM SR TN TR UA US UZ VA VN XK |
+| [D-Trust (sign-me)](https://www.d-trust.net/en/solutions/sign-me-portal) | 82 | DE: D-Trust GmbH | 2026-12-28 | ID card: DE; otherwise ask first: Its video check takes “a valid ID document” and does not say from which countries. |
+| [ZealiD](https://www.zealid.com/en/consumers) | 78 | SE: ZealiD AB | 2026-12-28 | ID card: AT BE BG BY CH CY CZ DE EE ES FI FR GR HR HU IT LT LU LV MT NL NO PL PT RO RS SE SI SK; passport: AL AT AU AZ BA BD BE BG BY CH CN CO CY CZ DE DK EE ES FI FR GB GR HK HR HU IE IN IT JP KE LT LU LV MA ME MK MO MT MY NG NL NO NZ PL PT RO RS RU SE SG SI SK TH TR TZ UA US XK ZA |
+| [Certum (CertumSign)](https://shop.certum.eu/certumsign-one-time-qualified-signature-package.html) | 75 | PL: Asseco Data Systems S.A. | 2026-12-28 | document not said: AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK IS LI NO |
+| [InfoCert (Tinexta Infocert)](https://infocert.digital/consumer/qes/) | 65 | IT: InfoCert S.p.A. | 2026-12-28 | ID card: AT BE BG CH CY CZ DE EE ES FI FR GR HR HU IS IT LI LT LU LV ME MT NL NO PL PT RO SE SI SK; passport: any with a chip |
+| [PostSignum (Česká pošta)](https://www.postsignum.cz/jak_ziskam_certifikat.html) | 62 | CZ: Česká pošta, s.p. | 2026-12-28 | ID card: CZ |
+| [certSIGN (webSIGN)](https://www.certsign.ro/en/products/eidas-trust-services/remote-electronic-signature/) | 60 | RO: CERTSIGN SA | 2026-12-28 | ID card: FR RO; passport: AL AT BE BG CH CY CZ DE DK ES FI FR GB GR HR HU IE IT LU MD NL NO PH PL PT RO RS SE SK UA US |
+| [I.CA (První certifikační autorita)](https://www.ica.cz/zaciname) | 48 | CZ: První certifikační autorita, a.s. | 2026-11-11 | document not said: CZ |
+| [Namirial](https://www.namirial.global/digital-signature/) | none | IT: Namirial S.p.A. | 2026-12-28 | otherwise ask first: It checks you by video at any hour, for €59 plus VAT a year. It takes foreign passports and national identity documents, but does not list the countries. |

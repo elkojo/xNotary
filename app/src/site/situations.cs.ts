@@ -102,13 +102,18 @@ export const SOURCES_CS: Readonly<Record<string, string>> = {
   'https://www.zakonyprolidi.cz/cs/2013-304': 'Zákon č. 304/2013 Sb., o veřejných rejstřících, § 3 a § 5',
   'https://www.justice.gov.sk/faq/ako-mozem-ziskat-pravne-pouzitelny-vypis-z-obchodneho-registra/':
     'Ministerstvo spravedlnosti SR: právně použitelný výpis z obchodního rejstříku',
+  'https://www.zakonyprolidi.cz/cs/1996-85': 'Zákon č. 85/1996 Sb., o advokacii, § 25a a § 25d',
+  'https://www.czechpoint.gov.cz/public/elegalizaci-nyni-mohou-provadet-advokati/': 'Czech POINT: eLegalizaci nyní mohou provádět advokáti',
+  'https://www.zakonyprolidi.cz/cs/2013-357': 'Vyhláška č. 357/2013 Sb. (katastrální vyhláška), § 64 a § 65',
+  'https://cuzk.gov.cz/Katastr-nemovitosti/Zapisy-do-KN/Podani-navrhu-na-vklad-v-elektronicke-podobe.aspx':
+    'ČÚZK: podání návrhu na vklad v elektronické podobě',
   'https://www.zakonyprolidi.cz/cs/2008-253': 'Zákon č. 253/2008 Sb. (AML zákon), § 8, § 8a, § 10 a § 11',
 };
 
 /** What each example provider does, by URL (situations.ts, E). Names stay as the provider writes them. */
 export const EXAMPLES_CS: Readonly<Record<string, string>> = {
   'https://www.postsignum.cz/kvalifikovane_certifikaty.html':
-    'Kvalifikované certifikáty pro elektronický podpis. První vydá pošta se službami Czech POINT nebo mobilní registrační autorita; o následný certifikát lze požádat online.',
+    'Kvalifikované certifikáty pro elektronický podpis. První získáte online, pokud máte občanský průkaz s aktivovaným čipem a čtečku nebo MojeID ověřené na vysoké úrovni, případně na poště se službami Czech POINT.',
   'https://www.ica.cz/zaciname':
     'Kvalifikované certifikáty pro elektronický podpis. Fyzické osoby mohou žádat online, s ověřením totožnosti přes aplikaci ZealiD, nebo na registrační autoritě. Vzdálené podepisování, kdy klíč drží poskytovatel, je samostatná služba, ne součást certifikátu.',
   'https://bankid.cz/lide/podepisujte/':
@@ -120,7 +125,7 @@ export const EXAMPLES_NOTE_CS = (checked: string) =>
 
 const CZ_ROUTE_STEPS = [
   'Nejdřív zkontrolujte výjimku. Postup neplatí pro plnou moc k právnímu jednání, které vyžaduje formu veřejné listiny, například notářského zápisu (§ 6 odst. 3), a jiný zákon může vyžadovat zvláštní formu.',
-  'Zapište svůj kvalifikovaný certifikát do registru obyvatel přes Portál občana (Profil → Certifikáty). Zapisuje se jen jeho veřejná část, nikdy klíč. Některé certifikáty obsahují identifikační údaje, se kterými zápis není nutný: poradí vám váš poskytovatel.',
+  'Zapište svůj kvalifikovaný certifikát do registru obyvatel přes Portál občana (Profil → Certifikáty). Zapisuje se jen jeho veřejná část, nikdy klíč. Pokud certifikát obsahuje číslo vašeho českého dokladu totožnosti, zápis nemusí být nutný, dokud doklad nevyměníte: jestli ho obsahuje, ukáže „Zkontrolovat podepsaný soubor“. Když portál nefunguje, zkuste to později: o vašem certifikátu to nic nevypovídá.',
   'Podepište dokument tímto certifikátem: se souborem s klíčem zde v „Podepsat PDF“, s kartou či tokenem v jejich vlastním programu. Zaručený elektronický podpis založený na kvalifikovaném certifikátu je podle českého práva uznávaný elektronický podpis.',
   'Odešlete dokument tak, jak úřad požaduje: datovou schránkou, přes jeho elektronickou podatelnu nebo e-mailem s uznávaným elektronickým podpisem. Úřad ověří v registru, že certifikát je váš; tato stránka to neověřuje a ani nemůže.',
   'Pokud se s tím úřad dosud nesetkal, odkažte ho na metodiku DIA uvedenou ve Zdrojích a požádejte ho, ať podpis ověří ve svém vlastním systému.',
@@ -161,12 +166,13 @@ export const NODES_CS: Readonly<Record<NodeId, QuestionCs | OutcomeCs>> = {
   },
   'official-nocert': {
     title: 'Nejdřív si pořiďte kvalifikovaný certifikát',
-    lead: 'Je to jediný krok, který online postup nepřeskočí, a zajišťuje ho kvalifikovaný poskytovatel služeb vytvářejících důvěru, ne tato stránka.',
+    lead: 'Online postup na něm stojí a vydává ho kvalifikovaný poskytovatel služeb vytvářejících důvěru, ne tato stránka. Jediný způsob, jak se bez něj obejít, je poslední krok níže.',
     why: 'Online postup stojí na kvalifikovaném certifikátu přiřazeném k vám, a ten zatím nemáte.',
     steps: [
       'Vyberte si poskytovatele, který je pro Česko uveden v důvěryhodném seznamu EU.',
       'Ověří vaši totožnost — na pobočce, nebo u některých poskytovatelů online — a vydá certifikát jako soubor s klíčem nebo na kartě.',
       'Pak pokračujte postupem: zapište certifikát přes Portál občana, podepište jím dokument a odešlete ho tak, jak úřad požaduje.',
+      'Nebo se bez kvalifikovaného certifikátu obraťte na advokáta, který nabízí eLegalizaci. Váš elektronický podpis může úředně ověřit přes videokonferenci, pokud současně prokážete totožnost prostředkem pro elektronickou identifikaci s vysokou úrovní záruky nebo bankovní identitou (§ 25d zákona č. 85/1996 Sb.). Ne každý advokát to nabízí.',
     ],
     go: [],
   },
@@ -290,7 +296,8 @@ export const NODES_CS: Readonly<Record<NodeId, QuestionCs | OutcomeCs>> = {
     steps: [
       'Nechte podpis ověřit osobně, u notáře nebo na pracovišti Czech POINT.',
       'Nebo se zeptejte notáře, zda umí ověřit elektronický podpis na dálku (§ 74a notářského řádu), nebo zda se notářského úkonu můžete místo udělení plné moci zúčastnit sami přes videokonferenci (§ 64a).',
-      'Postup si s notářem domluvte předem: ne každý notář vzdálené možnosti nabízí.',
+      'Nebo požádejte advokáta, který nabízí eLegalizaci, aby váš elektronický podpis ověřil přes videokonferenci. Potřebujete k tomu i prostředek pro elektronickou identifikaci s vysokou úrovní záruky nebo bankovní identitu (§ 25d zákona č. 85/1996 Sb.).',
+      'Postup si předem domluvte s notářem, který bude zápis sepisovat: ne každý notář vzdálené možnosti nabízí nebo přijme takto ověřenou plnou moc.',
     ],
     go: [],
   },
@@ -362,7 +369,10 @@ export const NODES_CS: Readonly<Record<NodeId, QuestionCs | OutcomeCs>> = {
     title: 'Požádejte o autorizovanou konverzi',
     lead: 'Autorizovaná konverze převede papírový dokument na elektronický, nebo naopak, se stejnými právními účinky, jako má originál.',
     why: 'Jen autorizovaná konverze dává nové podobě stejné právní účinky, jako má originál.',
-    steps: ['Provádí ji pracoviště Czech POINT, notář nebo jiné oprávněné pracoviště. Vezměte s sebou originál.'],
+    steps: [
+      'Provádí ji pracoviště Czech POINT, notář nebo jiné oprávněné pracoviště. Může ji provést i advokát s přístupem do Czech POINT.',
+      'Papírový originál je potřeba předat: tuto část nelze vyřídit přes videokonferenci.',
+    ],
     go: [],
   },
 
@@ -413,14 +423,17 @@ export const NODES_CS: Readonly<Record<NodeId, QuestionCs | OutcomeCs>> = {
     answers: [{ label: 'Kupní smlouvu pro katastr nemovitostí' }, { label: 'Návrh nebo podklad pro advokáta' }],
   },
   'property-contract': {
-    title: 'Zeptejte se advokáta nebo katastrálního úřadu, jakou formu potřebuje',
-    lead: 'Katastr nemovitostí má vlastní pravidla pro to, jak se smlouva podepisuje, na papíře i elektronicky, a každá strana je musí splnit.',
+    title: 'Splňte podmínky katastru, nebo podepište na papíře',
+    lead: 'Katastr nemovitostí zveřejňuje, co musí elektronická smlouva obsahovat, a splnit to musí každá strana. Papírová smlouva s úředně ověřenými podpisy zůstává možná.',
     why: 'Katastr nemovitostí si sám určuje formu smlouvy, podle které zapisuje.',
     steps: [
-      'Zeptejte se, jaké podpisy přijme od každé strany a zda smlouva potřebuje kvalifikované elektronické časové razítko.',
-      'Časové razítko z této stránky je ukotvené v Bitcoinu: dokládá, kdy soubor existoval, ale kvalifikované časové razítko to není.',
+      'Použijte PDF nebo PDF/A. Každá strana připojí k témuž souboru uznávaný elektronický podpis i s jeho certifikátem (§ 64 a § 65 vyhlášky č. 357/2013 Sb.).',
+      'Certifikát každé osoby musí obsahovat její jméno a údaj, který ji jednoznačně identifikuje. Bez něj uzná podpis za vlastní na katastrálním úřadě. Pro firmu platí zvláštní podmínky.',
+      'S posledním podpisem nebo po něm připojte kvalifikované elektronické časové razítko a potom už nic dalšího. Časové razítko z této stránky je ukotvené v Bitcoinu: dokládá, kdy soubor existoval, ale kvalifikované není.',
+      'Potom soubor otevřete v „Zkontrolovat podepsaný soubor“ a zvolte „For the Czech land registry“: uvidíte, které podmínky jsou splněné a které zkontrolovat nelze.',
+      'Než kdokoli podepíše, dejte smlouvu přečíst advokátovi. Samotný návrh na vklad je jiný dokument.',
     ],
-    go: [],
+    go: ['Zkontrolovat podepsaný soubor'],
   },
 
   // --- Zahraničí ------------------------------------------------------------------------
