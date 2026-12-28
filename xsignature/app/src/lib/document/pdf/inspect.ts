@@ -6,10 +6,9 @@
  *
  * A file that **already carries a signature** is not refused, but it is not
  * ordinary either, and the difference is worth stating precisely. Rewriting
- * such a file destroys what is already there — not invalidates, *destroys*:
- * saving a two-signature document through the writer's ordinary path yields a
- * document with no signatures at all, because the dictionaries do not survive
- * the rewrite.
+ * such a file ruins what is already there: saving a signed document through the
+ * writer's ordinary path moves every byte a signature names, so no signature on
+ * it matches any more (`verify/displaced.ts` recognises what is left).
  *
  * Appending is different. A signature added as an incremental update leaves
  * every earlier byte untouched, so the earlier signatures still describe the

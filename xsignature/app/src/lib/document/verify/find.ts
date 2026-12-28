@@ -64,6 +64,11 @@ export interface FoundSignature {
    * made to show one thing while being signed as another.
    */
   readonly coversToEndOfFile: boolean;
+  /**
+   * The file was written out again around this signature, so the range it names no longer fits.
+   * Never set here: `displaced.ts` finds those.
+   */
+  readonly displaced?: true;
 }
 
 /** Latin-1 maps every byte to one character, so offsets survive the decoding. */
@@ -263,7 +268,12 @@ export function findSignatures(pdf: Uint8Array): FoundSignature[] {
  */
 function docMdpLevel(text: string): 1 | 2 | 3 | null {
   const method = /\/TransformMethod\s*\/DocMDP/.exec(text);
-  if (!method) return null;
+  if (!method) {
+    // An ordinary signature may lock the document as it signs (PDF 2.0). Only a lock that says
+    // no changes at all is read, and only when it states so: the default there locks nothing.
+    const lock = /\/TransformMethod\s*\/FieldMDP/.exec(text);
+    return lock && /\/P\s+1\b/.test(text.slice(lock.index)) ? 1 : null;
+  }
 
   const permission = /\/P\s+([123])\b/.exec(text.slice(method.index));
   // A DocMDP with no /P means 2, which is the default the specification gives.

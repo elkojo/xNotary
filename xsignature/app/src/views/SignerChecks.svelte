@@ -13,9 +13,11 @@
 
   import Fresh from '../../../../app/src/site/Fresh.svelte';
   import Info from '../../../../app/src/site/Info.svelte';
+  import { LEVELS, signatureLevel } from '../../../../app/src/site/signature-level';
   import SignatureLevel from '../../../../app/src/site/SignatureLevel.svelte';
   import {
     checkLinks,
+    isSelfSigned,
     orderChain,
     readCertificates,
     type ChainLink,
@@ -38,8 +40,10 @@
   import { levelIsConfirmed, listBacksSignature, reportedAnswer, revocationStanding } from '../lib/document/verify/asic/revocation-standing';
   import { fetchCrlCopy } from '../lib/document/verify/crl-copy';
   import { printable } from '../lib/document/verify/printable';
+  import type { SignerFindings } from '../lib/document/verify/report';
   import type { AttachedTimestamp, SignerFacts } from '../lib/document/verify/signer';
   import { checkAgainstList, confirmedTimeAuthority, factsOf, type ListStanding } from '../lib/document/verify/trust';
+  import CertificateDetails from './CertificateDetails.svelte';
   import FindIssuers from './FindIssuers.svelte';
 
   interface Props {
@@ -61,13 +65,17 @@
     judge: string;
     /** How the "Not checked" line ends. */
     goTo: string;
+    /** For a timestamp: the time it states, so that its own authority can be looked up. */
+    stampedAt?: Date | null;
+    /** Told what stands on this screen, each time it changes, for the report. */
+    onfindings?: (findings: SignerFindings) => void;
     /** Findings particular to this kind of file, before the limit. */
     children?: Snippet;
     /** A further sentence for the limit's bubble. */
     limits?: Snippet;
   }
 
-  let { signature, signerClock = null, carriedRevocation = undefined, carriedEvidence = null, holds, isTimestamp, judge, goTo, children, limits }: Props = $props();
+  let { signature, signerClock = null, carriedRevocation = undefined, carriedEvidence = null, holds, isTimestamp, judge, goTo, stampedAt = null, onfindings, children, limits }: Props = $props();
 
   const UTC = (time: Date): string => `${time.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '')} UTC`;
   const day = (text: string): string => text.slice(0, 10);
@@ -75,6 +83,9 @@
   /** Trusted lists are named by territory; the EU writes Greece as EL. */
   const regions = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
   const country = (code: string) => regions?.of(code === 'EL' ? 'GR' : code) ?? code;
+
+  /** Its certificate names itself as its issuer: no authority stands behind the name. */
+  const selfMade = $derived(!isTimestamp && !!signature.certificate && isSelfSigned(signature.certificate));
 
   let found = $state<FoundIssuers | null>(null);
   let index = $state<DirectoryIndex | null>(null);
@@ -137,12 +148,19 @@
     }
   }
 
+  /** The first look has ended, whatever it found. */
+  let looked = $state(false);
+
   /** Past any cache, so that "the newest copy" is true when it is said. */
   async function lookAndConfirm(cache: RequestCache) {
     try {
-      await Promise.all([look(cache), lookTimeAuthority(cache)]);
+      try {
+        await Promise.all([look(cache), lookTimeAuthority(cache)]);
+      } finally {
+        await checkCarriedAnswer(cache);
+      }
     } finally {
-      await checkCarriedAnswer(cache);
+      looked = true;
     }
     if (!lookupFailed && index) {
       confirmedCurrent = true;
@@ -236,7 +254,12 @@
   async function lookTimeAuthority(cache: RequestCache) {
     const source = siteDirectory(import.meta.env.BASE_URL, cache);
     let found: { list: string; stamp: AttachedTimestamp } | null = null;
-    for (const stamp of signature.timestamps) {
+    // A timestamp over the whole document is its own token; a signature may carry several.
+    const own: AttachedTimestamp[] =
+      isTimestamp && holds && stampedAt
+        ? [{ time: stampedAt, signedBy: signature.signedBy, certificate: signature.certificate, standing: 'holds' }]
+        : [];
+    for (const stamp of [...own, ...signature.timestamps]) {
       if (!stamp.certificate || stamp.standing !== 'holds') continue;
       try {
         const list = await confirmedTimeAuthority(stamp.certificate, stamp.time, source);
@@ -305,6 +328,8 @@
 
   let listFile = $state<{ answer: RevocationAnswer | null; error: string } | null>(null);
   let fetching = $state(false);
+  /** This site's copy was asked for, and that has ended. */
+  let fetched = $state(false);
   /** There is no copy, or it is too old: only then is the reader asked to bring a file. */
   let offerFile = $state(false);
   /** The copy could not be asked for, so the button comes back. */
@@ -344,6 +369,7 @@
       }
     } finally {
       fetching = false;
+      fetched = true;
     }
   }
 
@@ -410,6 +436,39 @@
   const levelConfirmed = $derived(
     levelIsConfirmed({ listBacksIt, confirmedCurrent, listOverdue, deviceSettled: standing?.onQualifiedDevice !== null }),
   );
+
+  /** What this screen shows, as the report repeats it. */
+  const findings = $derived.by(
+    (): SignerFindings => ({
+      settled: looked && (!(offerRevocationList && issuerCertificate) || fetched),
+      listsUnreachable: lookupFailed,
+      time: moment
+        ? {
+            at: moment.time.toISOString(),
+            confirmedBy: timeAuthority ? { authority: timeAuthority.stamp.signedBy, list: country(timeAuthority.list) } : null,
+          }
+        : null,
+      selfMade,
+      trustedList:
+        standing && listed
+          ? {
+              list: country(listed.list),
+              result: standing.result,
+              detail: standing.detail,
+              issued: listFacts?.issued ?? null,
+              readOn: index?.asOf ?? found?.asOf ?? null,
+              outOfDate: listOverdue,
+            }
+          : null,
+      level: signature.claims && !isTimestamp ? { title: LEVELS[signatureLevel(shownLevel)].title, confirmed: levelConfirmed } : null,
+      revocation: revocation.knownRevoked
+        ? { status: 'reported-revoked', detail: '' }
+        : clearedByList || clearedByAnswer
+          ? { status: 'not-revoked-when-signed', detail: '' }
+          : { status: 'not-checked', detail: listShortfall || carriedShortfall || listFile?.error || '' },
+    }),
+  );
+  $effect(() => onfindings?.(findings));
 </script>
 
 {#if lookupFailed}
@@ -428,7 +487,16 @@
     trace it. This is the half the recipient cares about, and the
     half a leaf-only key file leaves out.
   -->
-  {#if signature.chain.length > 0}
+  {#if selfMade}
+    <div class="notice warn">
+      <strong>The signer made this certificate themselves.</strong>
+      {#if holds}It shows the file has not changed and which key signed it.{/if} Nobody checked the name.<Info
+        >No authority issued it, so there is nothing above it to trace. Anybody can make one with any name. It is
+        worth something only if you know by another way that this key is theirs, for example because they
+        sent you the certificate in person.</Info
+      >
+    </div>
+  {:else if signature.chain.length > 0}
     <div class="notice ok">
       <strong>It carries the certificates above it.</strong>
       <span class="outgoing-list">
@@ -597,6 +665,10 @@
     {/snippet}
   </SignatureLevel>
 
+  {#if signature.certificate}
+    <CertificateDetails certificate={signature.certificate} name={signature.signedBy} />
+  {/if}
+
   {#if signature.claims.keyUsage.stated && !signature.claims.keyUsage.digitalSignature && !signature.claims.keyUsage.nonRepudiation}
     <div class="notice warn">
       <strong>This certificate was not issued for signing.</strong>
@@ -629,6 +701,19 @@
     Treat the time above as unconfirmed.<Info
       >It uses something this browser cannot compute, or carries no certificate to check it
       against. That says nothing either way about whether it holds.</Info
+    >
+  </div>
+{:else if timeAuthority && isTimestamp}
+  <div class="notice" class:ok={holds}>
+    <strong>This timestamp comes from an authority on {country(timeAuthority.list)}'s trusted list.</strong>
+    <span translate="no">{timeAuthority.stamp.signedBy ?? 'It'}</span> was recorded there as granted at that time.
+  </div>
+{:else if isTimestamp && holds && looked && !lookupFailed}
+  <div class="notice">
+    <strong>This timestamp's authority is not on a list this site could verify.</strong>
+    So the time is not confirmed.<Info
+      >The timestamp verifies against the certificate inside it, but anybody can make such a certificate and
+      write any date. Whether that authority is worth believing is {judge}'s call.</Info
     >
   </div>
 {:else if timeAuthority}

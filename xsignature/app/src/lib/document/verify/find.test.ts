@@ -58,6 +58,13 @@ describe('findSignatures, on what a signature permits afterwards', () => {
     expect(found[0]?.permits).toBe(2);
   });
 
+  it('reads a lock an ordinary signature puts on the whole document', () => {
+    const locked = (params: string) =>
+      findSignatures(fileWith(`/Reference [ << /TransformMethod /FieldMDP /TransformParams << /Action /All ${params} >> >> ]`))[0]?.permits;
+    expect(locked('/P 1 /V /1.2')).toBe(1);
+    expect(locked('/V /1.2')).toBeNull();
+  });
+
   it('does not mistake some other /P for a permission level', () => {
     // /P is a page reference on a widget, and appears all over a PDF. Only one
     // that follows a DocMDP transform means this.

@@ -58,9 +58,11 @@
   } from '../lib/document/signature/resolution';
   import { clipboardCanBeRead, readSignatureFromClipboard } from '../lib/signature/clipboard';
   import { downloadBlob } from '../lib/signature/download';
+  import CertificateDetails from './CertificateDetails.svelte';
+  import MakeCertificate from './MakeCertificate.svelte';
   import { toPathData } from '../lib/signature/path';
   import { PDFDocument } from '@cantoo/pdf-lib';
-  import { checkLinks, orderChain, readCertificates, type ChainLink } from '../lib/document/certificate/read/chain';
+  import { checkLinks, isSelfSigned, orderChain, readCertificates, type ChainLink } from '../lib/document/certificate/read/chain';
   import { checkSignatures, type CheckedSignature } from '../lib/document/verify/verify';
   import { claimsOf } from '../lib/document/verify/claims';
   import {
@@ -147,7 +149,8 @@
       // Located by `openPdf`, judged here: whether they still hold decides what
       // the reader is told, and it is the one thing worth knowing before adding
       // a name to a document somebody else has already signed.
-      existing = opened.existing.length > 0 ? await checkSignatures(bytes!) : [];
+      // Asked of every file: one another program saved again hides its signatures from `openPdf`.
+      existing = await checkSignatures(bytes!);
     } catch (cause) {
       openError =
         cause instanceof UnreadablePdf
@@ -745,6 +748,16 @@
     }
   }
 
+  /** One just made here opens as any other key file does, from the bytes that were saved. */
+  function takeMade(name: string, bytes: Uint8Array, password: string) {
+    clearKey();
+    keyName = name;
+    keyBytes = bytes;
+    keyKind = detectKeyFile(name, bytes);
+    keyPassword = password;
+    void openKey();
+  }
+
   async function takeLogo(file: File | undefined) {
     if (!file) return;
     logoError = '';
@@ -1030,8 +1043,8 @@
       // page is left alone above and the block is built instead. An invisible
       // one, or no certificate at all, means the picture goes on the page.
       // `save()` reassembles the file. On a document that already carries
-      // signatures that is not a modification but a demolition — they are gone
-      // from the result entirely — so it is never reached in that case.
+      // signatures, none of them would match the result, so it is never reached
+      // in that case.
       // Nothing drawn means nothing to reassemble: the timestamp or signature is
       // appended to the bytes exactly as they arrived.
       let out = appendOnly || !signature ? bytes : await fresh.doc.save();
@@ -1586,7 +1599,7 @@
               {#if sealed}
                 <div class="notice bad">
                   <strong>This document cannot be signed again.</strong>
-                  Whoever signed it first certified it and allowed no later changes, so adding a
+                  Someone who signed it allowed no later changes, so adding a
                   signature would produce a file readers reject. They would have to sign it again
                   themselves, permitting signatures.
                 </div>
@@ -1692,6 +1705,9 @@
                     the password is then forgotten.
                   </p>
                 </div>
+                {#if !keyBytes}
+                  <MakeCertificate onmade={takeMade} />
+                {/if}
               {/if}
 
               {#if keyKind && !keyKind.reason && !identities}
@@ -1776,6 +1792,8 @@
                     </div>
                   </div>
 
+                  <CertificateDetails certificate={identity.certificate} name={identity.subject} />
+
                   {#if validityAt(identity, new Date()) !== 'valid'}
                     <div class="notice warn">
                       <strong>
@@ -1818,7 +1836,13 @@
                     {/if}
                   {/if}
 
-                  {#if identity.chain.length > 0}
+                  {#if isSelfSigned(identity.certificate)}
+                    <div class="notice warn">
+                      <strong>Nobody checked the name in this certificate.</strong>
+                      It was made by its holder, not issued by an authority. PDF readers will show the signer as
+                      unknown.
+                    </div>
+                  {:else if identity.chain.length > 0}
                     <div class="notice ok">
                       It carries {identity.chain.length} issuer certificate{identity.chain
                         .length === 1
@@ -1845,7 +1869,7 @@
                     {/key}
                   {/if}
 
-                  {#if identity.chain.length === 0}
+                  {#if identity.chain.length === 0 && !isSelfSigned(identity.certificate)}
                     {#if issuerError}
                       <div class="notice bad">{issuerError}</div>
                     {/if}
@@ -2195,6 +2219,14 @@
                   Read back from the saved file. Made with a key file, so it cannot be a qualified
                   signature.
                 </SignatureLevel>
+                <div class="notice">
+                  <strong>If someone else signs next,</strong> send them this file and ask them to add their
+                  signature to it: not to print it, or save it again from another program.<Info
+                    >Your signature matches these exact bytes. Signing software adds a signature at the end and
+                    leaves them alone. Printing, merging, compressing or editing writes the file anew, and
+                    your signature then no longer matches it.</Info
+                  >
+                </div>
               {:else if produced?.kind === 'none'}
                 <SignatureLevel certificate={false}>
                   {#if signature}The picture on it proves nothing about who put it there.{/if}
