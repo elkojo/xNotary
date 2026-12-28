@@ -12,6 +12,7 @@
  *
  * Deterministic on purpose: the same data gives the same bytes, so a stale copy is a diff.
  */
+import { GUIDE, PROVIDERS, WEIGHTS, score, type Criterion } from './providers';
 import { pageHref } from './services';
 import { INTENTS } from './intents';
 import { EXAMPLE_MAX_AGE_DAYS, JOURNEYS, LIGHTS, NODES, situationsIn, type Outcome, type SituationNode } from './situations';
@@ -48,13 +49,40 @@ function language(lang: 'en' | 'cs') {
             sources: node.sources ?? [],
             checked: node.checked ?? null,
             examples: (node.examples ?? []).map((e) => ({ ...e, trustList: e.trustList ?? null })),
+            guide: node.guide === true,
           };
   }
   return {
     journeys: words.journeys.map((j) => ({ id: j.id, title: j.title, description: j.description, stages: j.stages, first: j.first })),
     lights: words.lights,
     examplesNote: words.examplesNote('{checked}'),
+    providerGuide: providerGuide(lang),
     nodes,
+  };
+}
+
+/**
+ * The ranked guide as the page shows it: `providers` best first, each with the documents it says
+ * it accepts. One without `accepts`, or whose `accepts` leaves the country out, has no rank there.
+ */
+function providerGuide(lang: 'en' | 'cs') {
+  const words = GUIDE[lang];
+  return {
+    question: words.question,
+    note: words.note('{checked}'),
+    method: [words.howIntro, ...(Object.keys(WEIGHTS) as Criterion[]).map((c) => `${words.rubric[c]} (${WEIGHTS[c]})`), words.howUnknown],
+    providers: [...PROVIDERS]
+      .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, 'en'))
+      .map((p) => ({
+        name: p.name,
+        url: p.url,
+        checked: p.checked,
+        trustList: p.trustList,
+        accepts: p.accepts ?? null,
+        score: p.points ? score(p) : null,
+        facts: p.words?.[lang] ?? null,
+        askFirst: p.ask?.[lang] ?? null,
+      })),
   };
 }
 
@@ -72,6 +100,7 @@ export function rules(meta: { version: string; build: string }) {
     notAdvice: NOT_ADVICE,
     limits: [
       'Outcomes are information, not legal advice, and never a verdict that a document will be accepted. Report the light, the sources and the checked date with any outcome.',
+      'In `providerGuide`, offer only providers whose `accepts` includes the country that issued the person\'s document, in the order given, always with its `note`. A null fact is not known: say so. Those with only `askFirst` for that country have no rank.',
       'A light of "online" means the step can be done online when the outcome\'s conditions are met, not that it is done.',
       'Examples are not endorsements or partnerships. Always show `examplesNote` with them, with the date filled in.',
       'A Bitcoin timestamp from this site is evidence of when a file existed. It is not a qualified electronic timestamp.',
@@ -129,7 +158,7 @@ export const RULES_SCHEMA = (() => {
   };
   const outcome = {
     type: 'object',
-    required: ['kind', 'journey', 'light', 'title', 'lead', 'why', 'steps', 'go', 'sources', 'checked', 'examples'],
+    required: ['kind', 'journey', 'light', 'title', 'lead', 'why', 'steps', 'go', 'sources', 'checked', 'examples', 'guide'],
     properties: {
       kind: { const: 'outcome' },
       journey: str,
@@ -145,11 +174,12 @@ export const RULES_SCHEMA = (() => {
       sources: { type: 'array', items: source },
       checked: { type: ['string', 'null'], pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
       examples: { type: 'array', items: example },
+      guide: { type: 'boolean' },
     },
   };
   const lang = {
     type: 'object',
-    required: ['journeys', 'lights', 'examplesNote', 'nodes'],
+    required: ['journeys', 'lights', 'examplesNote', 'providerGuide', 'nodes'],
     properties: {
       journeys: {
         type: 'array',
@@ -157,6 +187,32 @@ export const RULES_SCHEMA = (() => {
       },
       lights: { type: 'object' },
       examplesNote: { type: 'string', pattern: '\\{checked\\}' },
+      providerGuide: {
+        type: 'object',
+        required: ['question', 'note', 'method', 'providers'],
+        properties: {
+          question: str,
+          note: { type: 'string', pattern: '\\{checked\\}' },
+          method: strs,
+          providers: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['name', 'url', 'checked', 'trustList', 'accepts', 'score', 'facts', 'askFirst'],
+              properties: {
+                name: str,
+                url: { type: 'string', pattern: '^https://' },
+                checked: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
+                trustList: { type: 'object', required: ['country', 'name'], properties: { country: str, name: str } },
+                accepts: { type: ['object', 'null'] },
+                score: { type: ['integer', 'null'] },
+                facts: { type: ['object', 'null'] },
+                askFirst: { type: ['string', 'null'] },
+              },
+            },
+          },
+        },
+      },
       nodes: { type: 'object', additionalProperties: { oneOf: [question, outcome] } },
     },
   };
@@ -248,6 +304,18 @@ export function situationsMap(): string {
     out.push(
       `| \`${id}\` ${cell(n.title)} | ${LIGHT_MARK[n.light]} | ${(n.sources ?? []).map((s) => `[${cell(s.label)}](${s.url})`).join('<br>') || '—'} | ${n.checked ?? '—'} | ${(n.examples ?? []).map((e) => `${cell(e.name)} (${e.kind}, ${e.checked})`).join('<br>') || '—'} |`,
     );
+  }
+  out.push('', '## Provider guide', '', GUIDE.en.howIntro, '', ...(Object.keys(WEIGHTS) as Criterion[]).map((c) => `- ${GUIDE.en.rubric[c]} (${WEIGHTS[c]})`), '', GUIDE.en.howUnknown, '');
+  out.push('| Provider | Score | Trusted list | Checked | Accepts |', '|---|---|---|---|---|');
+  for (const p of providerGuide('en').providers) {
+    const a = p.accepts;
+    const accepts = [
+      a?.id && `ID card: ${a.id.join(' ')}`,
+      a?.passport && `passport: ${a.passport === 'any' ? 'any with a chip' : (a.passport as readonly string[]).join(' ')}`,
+      a?.unsaid && `document not said: ${a.unsaid.join(' ')}`,
+      p.askFirst && `otherwise ask first: ${p.askFirst}`,
+    ].filter((x) => x);
+    out.push(`| [${cell(p.name)}](${p.url}) | ${p.score ?? 'none'} | ${p.trustList.country}: ${cell(p.trustList.name)} | ${p.checked} | ${cell(accepts.join('; '))} |`);
   }
   return out.join('\n') + '\n';
 }

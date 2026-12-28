@@ -24,6 +24,7 @@ export const GLOSSARY_CS: readonly { readonly en: RegExp; readonly cs: RegExp; r
   { en: /commercial register/iu, cs: /obchodní\p{L}* rejstřík|obchodního rejstříku|obchodním rejstříku/iu, note: 'obchodní rejstřík' },
   { en: /apostille/iu, cs: /apostil/iu, note: 'apostila' },
   { en: /consular legalisation/iu, cs: /superlegalizac/iu, note: 'superlegalizace' },
+  { en: /qualified electronic timestamp/iu, cs: /kvalifikovan\p{L}* elektronick\p{L}* časov\p{L}* razítk/iu, note: 'kvalifikované elektronické časové razítko' },
   { en: /timestamp/iu, cs: /časov\p{L}* razítk/iu, note: 'časové razítko' },
   { en: /key file/iu, cs: /soubor\p{L}* s klíčem/iu, note: 'soubor s klíčem' },
   { en: /Act 12\/2020 Coll\./u, cs: /zákona č\. 12\/2020 Sb\./u, note: 'zákon č. 12/2020 Sb.' },

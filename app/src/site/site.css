@@ -998,6 +998,56 @@ a.situation-card {
   font-weight: 600;
   font-size: 12.5px;
 }
+.provider-guide .field {
+  margin: 10px 0 14px;
+}
+.provider-guide .field label {
+  color: var(--ink);
+}
+.provider-guide .provider-list > li + li {
+  margin-top: 14px;
+}
+.provider-score {
+  margin-left: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.provider-guide dl {
+  margin: 4px 0 0;
+}
+.provider-guide dl > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 8px;
+}
+.provider-guide dd {
+  margin: 0;
+  color: var(--ink);
+}
+.provider-guide p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+.provider-guide p.provider-note {
+  margin: 12px 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .provider-guide ol,
+  .provider-guide ul {
+    padding-left: 18px;
+  }
+  .provider-guide dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 4px;
+  }
+}
+.provider-guide .provider-own {
+  margin-top: 12px;
+}
 .situation-sources ul {
   margin: 6px 0 8px;
   padding-left: 18px;

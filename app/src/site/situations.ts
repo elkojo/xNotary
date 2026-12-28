@@ -48,6 +48,8 @@ export const OFFICIAL_HOSTS = [
   'eidas.ec.europa.eu',
   'www.hcch.net',
   'www.justice.gov.sk',
+  'www.czechpoint.gov.cz',
+  'cuzk.gov.cz',
 ] as const;
 
 export interface Journey {
@@ -106,6 +108,8 @@ export interface Outcome {
    * an example never reads as the only way.
    */
   readonly examples?: readonly Example[];
+  /** Shows the ranked guide to qualified providers (providers.ts) on this outcome. */
+  readonly guide?: true;
 }
 
 /** What a provider is, as far as the site is concerned. */
@@ -164,12 +168,25 @@ const S = {
     label: 'Ministry of Justice of the Slovak Republic: a legally usable extract from the commercial register',
     url: 'https://www.justice.gov.sk/faq/ako-mozem-ziskat-pravne-pouzitelny-vypis-z-obchodneho-registra/',
   },
+  lawyers: { label: 'Act 85/1996 Coll., on the legal profession, §§ 25a and 25d', url: 'https://www.zakonyprolidi.cz/cs/1996-85' },
+  lawyersCzechPoint: {
+    label: 'Czech POINT: lawyers can now verify electronic signatures (eLegalizace)',
+    url: 'https://www.czechpoint.gov.cz/public/elegalizaci-nyni-mohou-provadet-advokati/',
+  },
+  cadastre: { label: 'Decree 357/2013 Coll. (cadastral decree), §§ 64 and 65', url: 'https://www.zakonyprolidi.cz/cs/2013-357' },
+  cuzk: {
+    label: 'ČÚZK: filing for an entry in the land registry electronically',
+    url: 'https://cuzk.gov.cz/Katastr-nemovitosti/Zapisy-do-KN/Podani-navrhu-na-vklad-v-elektronicke-podobe.aspx',
+  },
   aml: { label: 'Act 253/2008 Coll. (AML Act), §§ 8, 8a, 10 and 11', url: 'https://www.zakonyprolidi.cz/cs/2008-253' },
 } satisfies Record<string, Source>;
 
 const CHECKED = '2026-10-28';
 /** The authority-to-act and AML outcomes, added in 0.11.0 from the register and the statute themselves. */
 const CHECKED_R5 = '2026-11-11';
+
+/** The lawyer route and the land registry's conditions, added in 0.13.0. */
+const CHECKED_013 = '2026-12-28';
 
 // --- Examples (R3) -------------------------------------------------------------------------
 
@@ -180,9 +197,9 @@ const E = {
   postsignum: {
     name: 'PostSignum (Česká pošta)',
     url: 'https://www.postsignum.cz/kvalifikovane_certifikaty.html',
-    what: 'Qualified certificates for electronic signatures. The first one is issued at a post office with Czech POINT services, or by a mobile registration authority; a renewal can be requested online.',
+    what: 'Qualified certificates for electronic signatures. The first one is issued online, if you have a Czech ID card with an activated chip and a reader or a MojeID verified at the high level, or at a post office with Czech POINT services.',
     kind: 'qtsp',
-    checked: EXAMPLES_CHECKED,
+    checked: CHECKED_013,
     trustList: { country: 'CZ', name: 'Česká pošta, s.p.' },
   },
   ica: {
@@ -282,7 +299,7 @@ export const JOURNEYS: readonly Journey[] = [
 /** The same steps wherever the Czech route is reached from. */
 const CZ_ROUTE_STEPS = [
   'Check the exception first. The route does not apply to a power of attorney for an act that needs a public deed, such as a notarial deed (§ 6(3)), and another law may require a particular form.',
-  'Register your qualified certificate in the population register through Portál občana (Profile → Certificates). Only its public part goes in, never the key. Some certificates carry identification data that makes this unnecessary: your provider can say.',
+  'Register your qualified certificate in the population register through Portál občana (Profile → Certificates). Only its public part goes in, never the key. A certificate that carries the number of your Czech identity document can make this unnecessary, until that document is replaced: Check a signed file shows whether yours does. If the portal is not working, try later: that says nothing against your certificate.',
   'Sign the document with that certificate: with a key file in Sign a PDF here, or with a card or token in its own software. In Czech law, an advanced signature based on a qualified certificate is a recognised electronic signature.',
   'Send it the way the authority asks: through a data box, its electronic filing office, or by e-mail with a recognised electronic signature. The authority checks against the register that the certificate is yours; this site does not, and cannot.',
   'If the office has not handled this before, point them to the DIA guidance listed under Sources, and ask them to check the signature in their own system.',
@@ -348,16 +365,17 @@ export const NODES: Readonly<Record<NodeId, SituationNode>> = {
     journey: 'official',
     light: 'assisted',
     title: 'First, get a qualified certificate',
-    lead: 'It is the one step the online route cannot skip, and a qualified trust service provider does it, not this site.',
+    lead: 'The online route rests on it, and a qualified trust service provider issues it, not this site. The last step below is the one way around it.',
     why: 'The online route rests on a qualified certificate tied to you, and you do not have one yet.',
     steps: [
       'Choose a provider listed for Czechia on the EU trust list.',
       'It checks who you are — at a branch, or online with some providers — and issues the certificate as a key file or on a card.',
       'Then follow the route: register the certificate in Portál občana, sign with it, and send the document as the authority asks.',
+      'Or, without a qualified certificate, ask a Czech lawyer who offers eLegalizace. They can officially verify your electronic signature by video, if you also identify yourself with an electronic identity at the high level or a bank identity (§ 25d of Act 85/1996 Coll.). Not every lawyer offers it.',
     ],
     go: [],
-    sources: [S.trustList, S.dia],
-    checked: CHECKED,
+    sources: [S.trustList, S.dia, S.lawyers, S.lawyersCzechPoint],
+    checked: CHECKED_013,
     examples: [E.postsignum, E.ica],
   },
   'official-eu': {
@@ -476,7 +494,8 @@ export const NODES: Readonly<Record<NodeId, SituationNode>> = {
     go: [],
     sources: [S.trustList],
     checked: CHECKED,
-    examples: [E.postsignum, E.ica, E.bankid],
+    guide: true,
+    examples: [E.bankid],
   },
   'sign-picture': {
     kind: 'outcome',
@@ -538,11 +557,12 @@ export const NODES: Readonly<Record<NodeId, SituationNode>> = {
     steps: [
       'Have the signature verified in person, at a notary or a Czech POINT office.',
       'Or ask the notary whether they can verify an electronic signature remotely (§ 74a of the Notarial Code), or whether you can take part in the notarial act by video yourself instead of giving a power of attorney (§ 64a).',
-      'Agree the route with the notary first: not every notary offers the remote options.',
+      'Or ask a Czech lawyer who offers eLegalizace to verify your electronic signature by video. You also need an electronic identity at the high level or a bank identity (§ 25d of Act 85/1996 Coll.).',
+      'Agree the route first with the notary who will draw up the deed: not every notary offers the remote options, or accepts a power of attorney verified this way.',
     ],
     go: [],
-    sources: [S.act12, S.civil, S.notarial],
-    checked: CHECKED,
+    sources: [S.act12, S.civil, S.notarial, S.lawyers, S.lawyersCzechPoint],
+    checked: CHECKED_013,
   },
 
   // --- Prove ---------------------------------------------------------------------------
@@ -641,10 +661,13 @@ export const NODES: Readonly<Record<NodeId, SituationNode>> = {
     title: 'Ask for an authorised conversion',
     lead: 'Authorised conversion turns a paper document into an electronic one, or the reverse, with the same legal force as the original.',
     why: 'Only authorised conversion gives the new form the legal force of the original.',
-    steps: ['A Czech POINT office, a notary or another authorised office does it. Bring the original.'],
+    steps: [
+      'A Czech POINT office, a notary or another authorised office does it. So can a lawyer with access to Czech POINT.',
+      'A paper original has to be handed over: that part cannot be done by video.',
+    ],
     go: [],
     sources: [S.conversion],
-    checked: CHECKED,
+    checked: CHECKED_013,
   },
 
   // --- Company -------------------------------------------------------------------------
@@ -729,14 +752,19 @@ export const NODES: Readonly<Record<NodeId, SituationNode>> = {
     kind: 'outcome',
     journey: 'property',
     light: 'assisted',
-    title: 'Ask your lawyer or the land registry which form it needs',
-    lead: 'The land registry has its own rules for how a contract is signed, on paper or electronically, and every party has to meet them.',
+    title: 'Meet the land registry’s conditions, or sign on paper',
+    lead: 'The Czech land registry publishes what an electronic contract must carry, and every party has to meet it. A contract on paper with officially verified signatures stays possible.',
     why: 'The land registry sets its own form for a contract it acts on.',
     steps: [
-      'Ask which signatures it accepts from each party, and whether the contract needs a qualified electronic timestamp.',
-      'A timestamp from this site is anchored in Bitcoin: it is evidence of when a file existed, not a qualified timestamp.',
+      'Use a PDF or PDF/A. Each party adds a recognised electronic signature to that same file, with its certificate inside (§§ 64 and 65 of Decree 357/2013 Coll.).',
+      'Each person’s certificate must carry their name and something that identifies them uniquely. Without it, they confirm the signature at the land registry office. A company has conditions of its own.',
+      'Add a qualified electronic timestamp with the last signature or after it, and nothing after that. The Bitcoin timestamp from this site is evidence of when a file existed: it is not a qualified one.',
+      'Then open the file in Check a signed file and choose “For the Czech land registry”: it shows which conditions are met, and which it cannot check.',
+      'Have a lawyer read the contract before anyone signs. The filing itself is a separate document.',
     ],
-    go: [],
+    go: [{ service: 'xsignature', page: 'check', label: 'Check a signed file' }],
+    sources: [S.cadastre, S.cuzk],
+    checked: CHECKED_013,
   },
 
   // --- Abroad --------------------------------------------------------------------------
