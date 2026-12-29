@@ -61,6 +61,16 @@ export const INTENTS: readonly Intent[] = [
     ],
   },
   {
+    target: 'together-what',
+    strong: [
+      'together', 'both sign', 'both parties', 'both of us', 'two signatures', 'two people', 'second signature', 'several people',
+      'more than one person', 'everyone sign', 'countersign', 'signed by both', 'signed by two', 'other party',
+      'oba podep', 'obe strany', 'obema stranami', 'dva podpisy', 'dvema podpisy', 'druhy podpis', 'vice podpisu', 'vice lidi', 'dva lide',
+      'spolecne', 'vsichni podep', 'druha strana', 'druhou stranou',
+    ],
+    terms: ['second', 'druhy'],
+  },
+  {
     target: 'poa-what',
     strong: ['power of attorney', 'plna moc', 'plnou moc', 'plne moci', 'plnou moci', 'zmocnen', 'zmocnit', 'proxy'],
     terms: ['act for me', 'on my behalf', 'authorise someone', 'authorize someone', 'represent', 'zastup', 'jednat za me', 'za me', 'power', 'mandate', 'attorney'],
@@ -112,7 +122,7 @@ export const INTENTS: readonly Intent[] = [
   {
     target: 'property-what',
     strong: ['land registry', 'katastr', 'nemovitost', 'real estate', 'property', 'kupni smlouv', 'purchase contract', 'vklad'],
-    terms: ['house', 'flat', 'apartment', 'plot of land', 'pozemek', 'pozemku', 'bytu', 'dum', 'domu', 'mortgage', 'hypotek', 'buy', 'sell', 'koupit', 'prodat', 'koupe', 'prodej'],
+    terms: ['house', 'flat', 'cottage', 'chata', 'chatu', 'chaty', 'chalup', 'apartment', 'plot of land', 'pozemek', 'pozemku', 'bytu', 'dum', 'domu', 'mortgage', 'hypotek', 'buy', 'sell', 'koupit', 'prodat', 'koupe', 'prodej'],
   },
   {
     target: 'abroad-where',

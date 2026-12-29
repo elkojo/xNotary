@@ -23,7 +23,7 @@ import type { ServiceId } from './services';
 import { EXAMPLES_CS, EXAMPLES_NOTE_CS, JOURNEYS_CS, LIGHTS_CS, NODES_CS, SOURCES_CS, type OutcomeCs, type QuestionCs } from './situations.cs';
 
 export type NodeId = string;
-export type JourneyId = 'official' | 'sign' | 'poa' | 'proof' | 'check' | 'copy' | 'company' | 'property' | 'abroad' | 'kyc';
+export type JourneyId = 'official' | 'sign' | 'together' | 'poa' | 'proof' | 'check' | 'copy' | 'company' | 'property' | 'abroad' | 'kyc';
 
 /** How the next step is done: by the reader online, with somebody else's step, or in person. */
 export type Light = 'online' | 'assisted' | 'in-person';
@@ -235,6 +235,13 @@ export const JOURNEYS: readonly Journey[] = [
     description: 'With your certificate, or with a picture of your signature.',
     stages: ['Kind of signature', 'Your certificate', 'Next step'],
     first: 'sign-kind',
+  },
+  {
+    id: 'together',
+    title: 'Sign a document with others',
+    description: 'Two or more people, one file, nobody has to travel.',
+    stages: ['What you sign', 'Next step'],
+    first: 'together-what',
   },
   {
     id: 'poa',
@@ -511,6 +518,41 @@ export const NODES: Readonly<Record<NodeId, SituationNode>> = {
     ],
   },
 
+  // --- Sign with others ----------------------------------------------------------------
+  'together-what': {
+    kind: 'question',
+    journey: 'together',
+    stage: 0,
+    title: 'What are you signing together?',
+    lead: 'Each of you can add an electronic signature to the same file, wherever you are. What the document is for decides whether that is enough.',
+    answers: [
+      { label: 'A contract or an agreement between us', hint: 'No office has asked for a special form.', next: 'together-pass' },
+      { label: 'A purchase contract for the land registry', hint: 'In Czechia.', next: 'property-contract' },
+      { label: 'A document that needs officially verified signatures', hint: 'Certified or legalised.', next: 'official-where' },
+      { label: 'I am not sure', next: 'official-unsure' },
+    ],
+  },
+  'together-pass': {
+    kind: 'outcome',
+    journey: 'together',
+    light: 'assisted',
+    title: 'Pass one file from signer to signer',
+    lead: 'One person signs and sends the signed file on; the next adds a signature to that same file. You send it yourselves: this site keeps no copy.',
+    why: 'The document is between you, and a new signature can be added to a signed file without breaking the ones already there.',
+    steps: [
+      'Agree on the final text and make one PDF of it. Any later change breaks the signatures already there. Check too whether this kind of contract needs more than an electronic signature.',
+      'Agree which level of signature you all accept. Each person signs with what they have: a key file in Sign a PDF, the software of their card, or a provider’s app, which usually receives the document. They need not be the same. Anyone without a certificate goes through Sign a document first.',
+      'Let the person least used to it sign first: if it does not work, nobody else has to sign again. If the software offers to lock the document after signing, only the last person may accept.',
+      'Send the signed file itself, as an attachment. Ask the next person to add their signature to it, not to print it and not to save it again from another program.',
+      'Before signing, open the file you received in Check a signed file. It should show one signature for each person who has signed, all still matching. If one does not match, go back to the last file where they all did, and continue from there.',
+      'After the last signature, check the file once more, save the result, and send the final file to everybody. That file is the original; a printout is not.',
+    ],
+    go: [
+      { service: 'xsignature', page: 'document', label: 'Sign a PDF' },
+      { service: 'xsignature', page: 'check', label: 'Check a signed file' },
+    ],
+  },
+
   // --- Power of attorney ---------------------------------------------------------------
   'poa-what': {
     kind: 'question',
@@ -758,6 +800,7 @@ export const NODES: Readonly<Record<NodeId, SituationNode>> = {
     steps: [
       'Use a PDF or PDF/A. Each party adds a recognised electronic signature to that same file, with its certificate inside (§§ 64 and 65 of Decree 357/2013 Coll.).',
       'Each person’s certificate must carry their name and something that identifies them uniquely. Without it, they confirm the signature at the land registry office. A company has conditions of its own.',
+      'The parties need not meet to sign. One signs and sends the signed file on, and the next adds a signature to that same file: not to a printout, and not to a copy saved again from another program. Ask the estate agent, the bank and whoever holds the money first: they may have conditions of their own.',
       'Add a qualified electronic timestamp with the last signature or after it, and nothing after that. The Bitcoin timestamp from this site is evidence of when a file existed: it is not a qualified one.',
       'Then open the file in Check a signed file and choose “For the Czech land registry”: it shows which conditions are met, and which it cannot check.',
       'Have a lawyer read the contract before anyone signs. The filing itself is a separate document.',

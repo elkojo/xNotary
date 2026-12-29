@@ -41,6 +41,11 @@ export const JOURNEYS_CS: Readonly<
     description: 'Certifikátem, nebo obrázkem vašeho podpisu.',
     stages: ['Druh podpisu', 'Váš certifikát', 'Další krok'],
   },
+  together: {
+    title: 'Podepsat dokument s dalšími lidmi',
+    description: 'Dva nebo více lidí, jeden soubor, nikdo nemusí cestovat.',
+    stages: ['Co podepisujete', 'Další krok'],
+  },
   poa: {
     title: 'Udělit plnou moc',
     description: 'Aby za vás někdo jednal — soukromě, před úřadem nebo u notáře.',
@@ -267,6 +272,32 @@ export const NODES_CS: Readonly<Record<NodeId, QuestionCs | OutcomeCs>> = {
     go: ['Vytvořit obrázek podpisu', 'Umístit ho na PDF'],
   },
 
+  // --- Podpis s dalšími lidmi -------------------------------------------------------------
+  'together-what': {
+    title: 'Co společně podepisujete?',
+    lead: 'Každý z vás může připojit elektronický podpis k témuž souboru, ať je kdekoli. Zda to stačí, záleží na tom, k čemu dokument slouží.',
+    answers: [
+      { label: 'Smlouvu nebo dohodu mezi námi', hint: 'Žádný úřad nepožaduje zvláštní formu.' },
+      { label: 'Kupní smlouvu pro katastr nemovitostí', hint: 'V Česku.' },
+      { label: 'Dokument, který vyžaduje úředně ověřené podpisy', hint: 'Ověřené nebo legalizované.' },
+      { label: 'Nevím jistě' },
+    ],
+  },
+  'together-pass': {
+    title: 'Předávejte si jeden soubor',
+    lead: 'Jeden podepíše a podepsaný soubor pošle dál; další připojí podpis k témuž souboru. Posíláte si ho sami: tato stránka si žádnou kopii nenechává.',
+    why: 'Dokument je jen mezi vámi a k podepsanému souboru lze připojit další podpis, aniž by se porušily ty předchozí.',
+    steps: [
+      'Dohodněte se na konečném znění a vytvořte z něj jedno PDF. Každá pozdější změna poruší podpisy, které v něm už jsou. Ověřte si také, zda tento druh smlouvy nevyžaduje víc než elektronický podpis.',
+      'Dohodněte se, jakou úroveň podpisu všichni přijmete. Každý podepíše tím, co má: souborem s klíčem v „Podepsat PDF“, programem ke své kartě, nebo aplikací poskytovatele, který dokument obvykle dostane. Nemusí to být u všech stejné. Kdo nemá certifikát, projde nejdřív „Podepsat dokument“.',
+      'Jako první ať podepíše ten, kdo s tím má nejméně zkušeností: když se to nepovede, nikdo další nemusí podepisovat znovu. Pokud program nabídne uzamčení dokumentu po podpisu, smí ho přijmout jen poslední.',
+      'Pošlete samotný podepsaný soubor jako přílohu. Požádejte dalšího, aby k němu připojil svůj podpis, netiskl ho a neukládal ho znovu z jiného programu.',
+      'Než podepíšete, otevřete přijatý soubor v „Zkontrolovat podepsaný soubor“. Má ukázat jeden podpis za každého, kdo už podepsal, a všechny mají stále odpovídat. Pokud některý neodpovídá, vraťte se k poslednímu souboru, kde odpovídaly všechny, a pokračujte od něj.',
+      'Po posledním podpisu soubor ještě jednou zkontrolujte, výsledek uložte a konečný soubor pošlete všem. Originálem je tento soubor, výtisk ne.',
+    ],
+    go: ['Podepsat PDF', 'Zkontrolovat podepsaný soubor'],
+  },
+
   // --- Plná moc -------------------------------------------------------------------------
   'poa-what': {
     title: 'K čemu bude plná moc sloužit?',
@@ -429,6 +460,7 @@ export const NODES_CS: Readonly<Record<NodeId, QuestionCs | OutcomeCs>> = {
     steps: [
       'Použijte PDF nebo PDF/A. Každá strana připojí k témuž souboru uznávaný elektronický podpis i s jeho certifikátem (§ 64 a § 65 vyhlášky č. 357/2013 Sb.).',
       'Certifikát každé osoby musí obsahovat její jméno a údaj, který ji jednoznačně identifikuje. Bez něj uzná podpis za vlastní na katastrálním úřadě. Pro firmu platí zvláštní podmínky.',
+      'Strany se kvůli podpisu nemusí sejít. Jedna podepíše a podepsaný soubor pošle dál, druhá připojí podpis k témuž souboru: ne k výtisku ani ke kopii uložené znovu z jiného programu. Zeptejte se nejdřív realitní kanceláře, banky a toho, u koho jsou uložené peníze: mohou mít vlastní podmínky.',
       'S posledním podpisem nebo po něm připojte kvalifikované elektronické časové razítko a potom už nic dalšího. Časové razítko z této stránky je ukotvené v Bitcoinu: dokládá, kdy soubor existoval, ale kvalifikované není.',
       'Potom soubor otevřete v „Zkontrolovat podepsaný soubor“ a zvolte „For the Czech land registry“: uvidíte, které podmínky jsou splněné a které zkontrolovat nelze.',
       'Než kdokoli podepíše, dejte smlouvu přečíst advokátovi. Samotný návrh na vklad je jiný dokument.',
