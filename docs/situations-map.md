@@ -14,6 +14,7 @@ site says, because it is made from the same data. The Czech is in `situations.cs
 flowchart LR
   J_official(["Get a signature officially verified"]) --> official_where
   J_sign(["Sign a document"]) --> sign_kind
+  J_together(["Sign a document with others"]) --> together_what
   J_poa(["Give a power of attorney"]) --> poa_what
   J_proof(["Prove a file existed"]) --> proof_kind
   J_check(["Check a document I received"]) --> check_kind
@@ -52,6 +53,12 @@ flowchart LR
   sign_card["Use your card's own signing software"]:::assisted
   sign_nocert["Get a certificate first"]:::assisted
   sign_picture["Put a picture of your signature on it"]:::online
+  together_what{"What are you signing together?"}
+  together_what -- "A contract or an agreement between us" --> together_pass
+  together_what -- "A purchase contract for the land registry" --> property_contract
+  together_what -- "A document that needs officially verified signatures" --> official_where
+  together_what -- "I am not sure" --> official_unsure
+  together_pass["Pass one file from signer to signer"]:::assisted
   poa_what{"What will the power of attorney be used for?"}
   poa_what -- "A private matter" --> poa_private
   poa_what -- "Dealing with an authority in Czechia" --> official_cert
@@ -281,6 +288,35 @@ Make the picture once, then place it on the PDF.
 Tools: Make a signature image (`/xsignature/#/signature`), Place it on a PDF (`/xsignature/#/document`)
 
 
+## Sign a document with others (`#together`)
+
+Two or more people, one file, nobody has to travel.
+
+### ❓ `together-what` — What are you signing together?
+
+Each of you can add an electronic signature to the same file, wherever you are. What the document is for decides whether that is enough.
+
+- A contract or an agreement between us — *No office has asked for a special form.* → `together-pass`
+- A purchase contract for the land registry — *In Czechia.* → `property-contract`
+- A document that needs officially verified signatures — *Certified or legalised.* → `official-where`
+- I am not sure → `official-unsure`
+
+### 🟡 with help `together-pass` — Pass one file from signer to signer
+
+One person signs and sends the signed file on; the next adds a signature to that same file. You send it yourselves: this site keeps no copy.
+
+**Why this route:** The document is between you, and a new signature can be added to a signed file without breaking the ones already there.
+
+1. Agree on the final text and make one PDF of it. Any later change breaks the signatures already there. Check too whether this kind of contract needs more than an electronic signature.
+2. Agree which level of signature you all accept. Each person signs with what they have: a key file in Sign a PDF, the software of their card, or a provider’s app, which usually receives the document. They need not be the same. Anyone without a certificate goes through Sign a document first.
+3. Let the person least used to it sign first: if it does not work, nobody else has to sign again. If the software offers to lock the document after signing, only the last person may accept.
+4. Send the signed file itself, as an attachment. Ask the next person to add their signature to it, not to print it and not to save it again from another program.
+5. Before signing, open the file you received in Check a signed file. It should show one signature for each person who has signed, all still matching. If one does not match, go back to the last file where they all did, and continue from there.
+6. After the last signature, check the file once more, save the result, and send the final file to everybody. That file is the original; a printout is not.
+
+Tools: Sign a PDF (`/xsignature/#/document`), Check a signed file (`/xsignature/#/check`)
+
+
 ## Give a power of attorney (`#poa`)
 
 Let someone act for you — privately, before an authority or at a notary.
@@ -497,9 +533,10 @@ The Czech land registry publishes what an electronic contract must carry, and ev
 
 1. Use a PDF or PDF/A. Each party adds a recognised electronic signature to that same file, with its certificate inside (§§ 64 and 65 of Decree 357/2013 Coll.).
 2. Each person’s certificate must carry their name and something that identifies them uniquely. Without it, they confirm the signature at the land registry office. A company has conditions of its own.
-3. Add a qualified electronic timestamp with the last signature or after it, and nothing after that. The Bitcoin timestamp from this site is evidence of when a file existed: it is not a qualified one.
-4. Then open the file in Check a signed file and choose “For the Czech land registry”: it shows which conditions are met, and which it cannot check.
-5. Have a lawyer read the contract before anyone signs. The filing itself is a separate document.
+3. The parties need not meet to sign. One signs and sends the signed file on, and the next adds a signature to that same file: not to a printout, and not to a copy saved again from another program. Ask the estate agent, the bank and whoever holds the money first: they may have conditions of their own.
+4. Add a qualified electronic timestamp with the last signature or after it, and nothing after that. The Bitcoin timestamp from this site is evidence of when a file existed: it is not a qualified one.
+5. Then open the file in Check a signed file and choose “For the Czech land registry”: it shows which conditions are met, and which it cannot check.
+6. Have a lawyer read the contract before anyone signs. The filing itself is a separate document.
 
 Tools: Check a signed file (`/xsignature/#/check`)
 
@@ -619,6 +656,7 @@ Sources, checked 2026-11-11:
 | `sign-card` Use your card's own signing software | 🟡 with help | — | — | — |
 | `sign-nocert` Get a certificate first | 🟡 with help | [EU trust list: qualified trust service providers](https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls) | 2026-10-28 | Bank iD (identity, 2026-11-11) |
 | `sign-picture` Put a picture of your signature on it | 🟢 online | — | — | — |
+| `together-pass` Pass one file from signer to signer | 🟡 with help | — | — | — |
 | `poa-private` Sign it and give it to the person | 🟢 online | — | — | — |
 | `poa-deed` Its signature must be verified by an authorised person | 🟡 with help | [Act 12/2020 Coll., § 6](https://www.zakonyprolidi.cz/cs/2020-12)<br>[Civil Code, Act 89/2012 Coll., § 441(2)](https://www.zakonyprolidi.cz/cs/2012-89)<br>[Notarial Code, Act 358/1992 Coll., §§ 64a and 74a](https://www.zakonyprolidi.cz/cs/1992-358)<br>[Act 85/1996 Coll., on the legal profession, §§ 25a and 25d](https://www.zakonyprolidi.cz/cs/1996-85)<br>[Czech POINT: lawyers can now verify electronic signatures (eLegalizace)](https://www.czechpoint.gov.cz/public/elegalizaci-nyni-mohou-provadet-advokati/) | 2026-12-28 | — |
 | `proof-make` Timestamp the file | 🟢 online | — | — | — |

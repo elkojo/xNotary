@@ -149,6 +149,15 @@ describe('what it may say', () => {
     expect(textOf(NODES['poa-deed'])).toMatch(/Agree the route first with the notary/);
   });
 
+  it('passes the signed file itself between signers, and asks what the document is for first', () => {
+    for (const id of ['together-pass', 'property-contract']) expect(textOf(NODES[id]), id).toMatch(/not (to )?(print it|a printout).*saved? (it )?again from another program/);
+    const what = NODES['together-what'];
+    expect(what.kind === 'question' && what.answers.map((x) => x.next)).toEqual(['together-pass', 'property-contract', 'official-where', 'official-unsure']);
+    expect(what.kind === 'question' && what.choosesTool).toBeFalsy();
+    // Not every tool here keeps the document on the device, and the reader is told which does not.
+    expect(textOf(NODES['together-pass'])).toMatch(/provider’s app, which usually receives the document/);
+  });
+
   it('never says the land registry will accept a contract', () => {
     const text = textOf(NODES['property-contract']);
     expect(text).not.toMatch(/will (be )?accept/i);
