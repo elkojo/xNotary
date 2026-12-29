@@ -13,6 +13,7 @@
  * validator. Everything this module reports about qualified-ness is a *claim
  * read out of the certificate*, never a verdict — see `QualifiedClaim`.
  */
+import { onlyCheckingDataAfter } from '../site/checking-data';
 import * as asn1js from 'asn1js';
 import {
   Certificate,
@@ -116,7 +117,8 @@ export interface PadesSignature {
    * document: each signer signs the revision in front of them, and the next
    * signature is appended after it. Read this together with `supersededBy`
    * before saying anything alarming — only `false` with `supersededBy === null`
-   * means bytes nobody signed were appended.
+   * means bytes nobody signed were appended, and even those may be only data
+   * for checking the signature later. `warnings` says when they are not.
    */
   readonly coversWholeDocument: boolean;
   /**
@@ -334,7 +336,7 @@ export async function parsePades(pdf: Uint8Array): Promise<PadesParseResult> {
   const displaced = await countDisplaced(pdf, new Set(slots.map((slot) => slot.byteRange.join(' '))));
   for (let i = 0; i < displaced; i++) errors.push(DISPLACED);
 
-  return { signatures: resolveCoverage(drafts, pdf.length), errors };
+  return { signatures: resolveCoverage(drafts, pdf), errors };
 }
 
 const DISPLACED =
@@ -359,11 +361,15 @@ type SignatureDraft = Omit<PadesSignature, 'warnings' | 'supersededBy'> & {
  * ignore alarms.
  *
  * The genuinely suspicious case is bytes past the *furthest* signature: those
- * were added after everybody signed, and nobody has attested to them.
+ * were added after everybody signed, and nobody has attested to them. The one
+ * exception is data for checking the last signature later, which providers
+ * append and which cannot reach the document: see `site/checking-data.ts`.
  */
-function resolveCoverage(drafts: SignatureDraft[], fileLength: number): PadesSignature[] {
+function resolveCoverage(drafts: SignatureDraft[], pdf: Uint8Array): PadesSignature[] {
+  const fileLength = pdf.length;
   const endOf = (s: SignatureDraft) => s.byteRange[2]! + s.byteRange[3]!;
   const furthest = drafts.reduce((max, s) => Math.max(max, endOf(s)), 0);
+  const harmless = furthest < fileLength && onlyCheckingDataAfter(pdf, furthest);
 
   for (const draft of drafts) {
     if (draft.coversWholeDocument) continue;
@@ -379,6 +385,8 @@ function resolveCoverage(drafts: SignatureDraft[], fileLength: number): PadesSig
       continue;
     }
 
+    if (harmless) continue;
+
     // Nothing covers further, so these trailing bytes are unsigned.
     draft.warnings.push(
       `Signature covers bytes 0–${endOf(draft)} of a ${fileLength}-byte file; ` +
@@ -389,7 +397,7 @@ function resolveCoverage(drafts: SignatureDraft[], fileLength: number): PadesSig
 
   // A trailing edit after the last signature shows up on that signature above;
   // this catches the case where it is not the furthest one for some reason.
-  if (drafts.length > 0 && furthest < fileLength) {
+  if (drafts.length > 0 && furthest < fileLength && !harmless) {
     const last = drafts[drafts.length - 1]!;
     if (endOf(last) === furthest && last.warnings.length === 0) {
       last.warnings.push(

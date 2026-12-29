@@ -47,6 +47,8 @@ export interface ReportedResult {
   readonly statedTime: string | null;
   /** For a PDF: whether it covers everything to the end. Null for a container, and where the file was rewritten, since nobody can say. */
   readonly coversToEndOfFile: boolean | null;
+  /** What follows it is only certificates and revocation answers for checking it later. */
+  readonly onlyCheckingDataAfter: boolean | null;
   /** For a container: the files it covers and still match. */
   readonly coversFiles: readonly string[] | null;
   readonly certificate: { readonly serial: string; readonly notBefore: string; readonly notAfter: string; readonly sha256: string } | null;
@@ -175,7 +177,8 @@ function describe(result: ReportedResult): string[] {
         : `- Stated time: ${UTC(findings.time.at)}, confirmed by nobody on a list this site could verify`,
     );
   } else if (result.statedTime) out.push(`- Stated time: ${UTC(result.statedTime)}, not confirmed`);
-  if (result.coversToEndOfFile === false) out.push('- Something follows it in the file that it does not cover');
+  if (result.onlyCheckingDataAfter) out.push('- Only checking data follows it: certificates and revocation answers');
+  else if (result.coversToEndOfFile === false) out.push('- Something follows it in the file that it does not cover');
   if (result.coversFiles) out.push(`- Covers: ${result.coversFiles.map(plain).join(', ') || 'nothing here'}`);
 
   if (result.kind === 'signature' && result.certificate) {

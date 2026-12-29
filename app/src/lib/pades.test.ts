@@ -10,6 +10,7 @@
  * be awkward. None of this replaces testing against genuine I.CA and Bank iD
  * documents; it makes those a confirmation rather than a discovery.
  */
+import { appendCheckingData } from '../site/checking-data.test-helper';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PDFDocument } from 'pdf-lib';
@@ -103,6 +104,16 @@ describe('document coverage', () => {
     expect(sig.coversWholeDocument).toBe(false);
     expect(sig.supersededBy).toBeNull();
     expect(sig.warnings.join(' ')).toMatch(/covered by no signature/);
+  });
+
+  // What Evrotrust does after signing, measured on a real file on 2026-12-29.
+  it('does not warn about certificates and revocation answers added for checking it later', async () => {
+    const sig = (await parsePades(appendCheckingData(fixture('chain-ski.pdf')))).signatures[0]!;
+
+    expect(sig.documentIntegrity).toBe(true);
+    expect(sig.coversWholeDocument).toBe(false);
+    expect(sig.supersededBy).toBeNull();
+    expect(sig.warnings.join(' ')).not.toMatch(/covered by no signature/);
   });
 
   // Real countersigned documents, produced by signing an actual xNotary

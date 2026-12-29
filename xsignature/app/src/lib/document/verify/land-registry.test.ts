@@ -15,6 +15,7 @@ const good: Evidence = {
   title: 'Signature 1',
   covers: 1000,
   coversToEndOfFile: true,
+  onlyCheckingDataAfter: false,
   hasCertificate: true,
   certificate: 'qualified',
   timeIsIndependent: true,
@@ -84,6 +85,8 @@ describe('the land registry conditions, one by one', () => {
   it('nothing after: judged from whatever reaches furthest', () => {
     expect(standing('nothing-after', { ...good, coversToEndOfFile: false }, stamp)).toBe('met');
     expect(standing('nothing-after', { ...good, coversToEndOfFile: false })).toBe('missing');
+    expect(standing('nothing-after', { ...good, coversToEndOfFile: false, onlyCheckingDataAfter: true })).toBe('met');
+    expect(standing('nothing-after', { ...good, verdict: 'altered', coversToEndOfFile: false, onlyCheckingDataAfter: true })).toBe('cannot');
     expect(standing('nothing-after', { ...good, verdict: 'altered' })).toBe('cannot');
   });
 
