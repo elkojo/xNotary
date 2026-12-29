@@ -29,7 +29,8 @@ independent tools, without this site.
 ## Positioning
 
 The site holds nothing. The document never leaves the device: only a 32-byte digest is sent,
-to public OpenTimestamps calendars. There is no backend, no account and no database. Every
+to public OpenTimestamps calendars. There is no backend, no account and no database. (The optional guide for AI assistants, `mcp/`, is
+a separate server that takes only choices from a list and keeps nothing.) Every
 result can be verified without xNotary. A notarization service that never held the document
 cannot leak it, lose it or be compelled to hand it over.
 

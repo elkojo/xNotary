@@ -6,6 +6,9 @@ never leaves the device, and there is no backend. The owner decided on 2026-11-1
 personal data, which breaks invariants 1 and 2 — and that the routes below, which need nothing
 hosted, are worth exploring now.
 
+On 2026-12-29 the owner approved one hosted part: a guide that holds no personal data and never
+receives a file (E9 below). The site works without it.
+
 One principle runs through all of it: **people and agents share one decision engine and one trust
 stack.** `app/src/lib/` is logic that would still matter without the UI, and
 `app/src/site/situations.ts` is tested data. Most of "mode B" is publishing those in a form a
@@ -21,6 +24,7 @@ machine can use.
 | — | **"Ask your own AI"** beside the box: copies the person's words as a question for their own assistant, pointing it at `rules.json` and `llms.txt`, with the limits. Copied, never sent: no assistant is opened and nothing typed goes into an address. | `src/site/ask-ai.ts`, `Intake.svelte` |
 | — | **Install from the repository.** It is a Claude Code plugin marketplace (`/plugin marketplace add elkojo/xNotary`); `agent/` is the plugin, and its skill folder installs in claude.ai, ChatGPT and Codex. | `.claude-plugin/`, `agent/README.md` |
 | — | **`/ai/` — xNotary in your AI assistant.** Three ways, recommended first: standing instructions pasted into a chat assistant's project (Claude, ChatGPT, Gemini; nothing installed); one text for an agent on the person's computer (Claude Code, Codex, Hermes), which shows the commands and asks first; the skill as a zip for claude.ai and ChatGPT. The site serves the skill itself at `/ai/xnotary/SKILL.md`, which Hermes installs from a URL. The skill's description stays under 200 characters, claude.ai's limit on upload. The zip also carries this build's `rules.json`: chat assistants run skills in a sandbox that usually cannot reach the site, so the skill falls back to that copy, says which release it is, and prefers the live file when it can read it. | `hub/Ai.svelte`, `src/site/ai-install.ts`, `vite.hub.config.ts` |
+| E9 | **Hosted guide**, `https://mcp.xnotary.digital/mcp`: an MCP server on Cloudflare Workers with four read-only tools (`list_situations`, `next_step`, `rank_providers`, `how_to`). It imports the site's rules, so its answers are the site's. Every input is a listed value, a small number or a country code; there is no field for text. Every first answer and every task carries the warning not to put the document into the chat. | `mcp/`, `app/src/site/assistant-warning.ts` |
 
 Tests hold them together: the rules validate against their schema, the skill names the fields of
 the format it reads, and `docs/situations-map.md` — the same data for people — fails CI when stale.
@@ -42,7 +46,7 @@ attorney use case):
 
 One npm package, run on the person's machine: `npx @xnotary/mcp` (stdio MCP server) and
 `npx xnotary <command>` (the same functions from a shell). Open source under the AGPL like the
-site. Nothing in it calls a server of ours, because there is none.
+site. Nothing in it calls a server of ours, the hosted guide included.
 
 | Tool | Does | Network |
 |---|---|---|

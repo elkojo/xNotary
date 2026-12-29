@@ -57,7 +57,10 @@ These are the product, not preferences. Each has tests behind it.
 1. **The user's file never leaves the device.** Only a 32-byte digest is transmitted. Nothing
    may upload file contents, not even for convenience.
 2. **No backend.** Static SPA only. Anything requiring a server breaks the model — including
-   a CORS proxy. If a service needs one, the answer is to drop the service.
+   a CORS proxy. If a service needs one, the answer is to drop the service. One exception, decided by
+   the owner on 2026-12-29: the guide for AI assistants (`mcp/`, `mcp.xnotary.digital`). It takes
+   only listed values, never a file, a name or text, keeps and logs nothing, and the site works
+   without it. Its tests hold that; nothing else may be added to it on that ground.
 3. **Never claim more than was verified.** `OtsStatus` distinguishes `confirmed` (checked
    against an explorer) from `unverified` (attested but unchecked) from `pending` for exactly
    this reason. A status must only be reported when something in the proof evidences it —

@@ -4,7 +4,7 @@ This folder is a plugin with one Agent Skill, `xnotary` (`skills/xnotary/SKILL.m
 assistant to choose a route from the site's published rules (`/situations/rules.json`, generated
 from `app/src/site/situations.ts`), to report it the way the site does — traffic light, sources,
 the day they were checked — and to timestamp and verify with the reference OpenTimestamps client.
-Nothing is hosted: the skill reads static files, and a timestamp sends only a 32-byte digest.
+The skill needs no server: it reads static files, and a timestamp sends only a 32-byte digest.
 
 The assistant never signs or gives consent for you. Where a step needs your signature, it hands
 you to the site or to your own signing tool.
@@ -27,6 +27,9 @@ the assistant's skills or plugins settings. Assistants without skills can be poi
 
 **From a checkout** — copy the folder where your assistant reads skills, for example
 `cp -r agent/skills/xnotary ~/.claude/skills/`.
+
+**Without a skill**: assistants that take a connector (MCP) can use the hosted guide instead,
+`https://mcp.xnotary.digital/mcp`. See `mcp/README.md`.
 
 ## Maintaining it
 
