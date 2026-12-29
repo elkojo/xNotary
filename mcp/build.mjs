@@ -20,6 +20,8 @@ await build({
   format: 'esm',
   platform: 'neutral',
   target: 'es2022',
+  // Not the site's tsconfig, which needs the site's packages installed.
+  tsconfigRaw: '{}',
   mainFields: ['module', 'main'],
   conditions: ['workerd', 'worker', 'import', 'default'],
   define: { __VERSION__: JSON.stringify(version), __BUILD__: JSON.stringify(label) },
