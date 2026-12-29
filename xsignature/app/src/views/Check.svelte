@@ -111,6 +111,7 @@
       issuedBy: one.issuedBy,
       statedTime: one.time?.toISOString() ?? null,
       coversToEndOfFile: inPdf && !one.displaced ? one.coversToEndOfFile : null,
+      onlyCheckingDataAfter: inPdf && !one.displaced ? one.onlyCheckingDataAfter : null,
       coversFiles: inPdf ? null : one.covers,
       certificate: certificate
         ? {
@@ -768,6 +769,15 @@
                     Normal for a document signed by more than one party.<Info
                       >Each signature covers everything before it, and the last one covers the whole
                       file. Nothing was changed behind anyone's back.</Info
+                    >
+                  </div>
+                {:else if result.onlyCheckingDataAfter}
+                  <div class="notice">
+                    <strong>Only checking data was added after this.</strong>
+                    The document itself was not changed.<Info
+                      >Some providers add certificates and revocation answers after signing, so that
+                      the signature can still be checked years from now. No signature covers them, and
+                      they change nothing you see.</Info
                     >
                   </div>
                 {:else}

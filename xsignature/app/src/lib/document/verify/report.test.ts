@@ -23,6 +23,7 @@ const result: ReportedResult = {
   issuedBy: 'Test CA',
   statedTime: '2026-12-01T09:59:00.000Z',
   coversToEndOfFile: true,
+  onlyCheckingDataAfter: false,
   coversFiles: null,
   certificate: { serial: '0a1b', notBefore: '2026-01-01T00:00:00.000Z', notAfter: '2027-01-01T00:00:00.000Z', sha256: 'ab'.repeat(32) },
   identifiers: ['identity-card'],

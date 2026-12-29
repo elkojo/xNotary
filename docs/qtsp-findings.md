@@ -109,6 +109,21 @@ the genuinely suspicious case, where content was added after everybody had signe
 For Certificate 2 this is the difference between "Max Svoboda signed revision 1 of 2" and an
 alarm. The first is true and useful; the second was neither.
 
+## A provider may add checking data after signing
+
+Measured on 2026-12-29 on a PDF signed through Evrotrust (`ETSI.CAdES.detached`), alone and together
+with a PostSignum signature made in xSignature, in both orders. Both signatures held each time.
+
+Evrotrust signs, then appends one more revision: a `/DSS` dictionary with the certificates (6 in one
+file, 13 in the other) and OCSP answers (1 and 2), and the same catalog with `/DSS` and an Adobe
+`/Extensions` entry added. That is what lets a signature be checked years later. No signature covers
+it, so when Evrotrust signs last, "bytes nobody signed" is true of a perfectly ordinary file, and
+both services warned about it.
+
+`app/src/site/checking-data.ts` now tells this case apart. It says yes only when the whole addition is
+understood and cannot reach the document; anything else keeps the warning. It does not read
+compressed cross-reference tables, so a file that uses them still gets the warning.
+
 ## Why qualified status is not checked in the app
 
 Measured 30 Jul 2026: `https://ec.europa.eu/tools/lotl/eu-lotl.xml` returns 200 and 465 KB, with

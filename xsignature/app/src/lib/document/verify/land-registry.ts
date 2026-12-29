@@ -35,6 +35,7 @@ export interface Evidence {
   readonly title: string;
   readonly covers: number;
   readonly coversToEndOfFile: boolean;
+  readonly onlyCheckingDataAfter: boolean;
   readonly hasCertificate: boolean;
   /** For a signature: the certificate as the trusted list has it at the time below. */
   readonly certificate: 'qualified' | 'not-qualified' | 'not-on-a-list' | 'cannot-check';
@@ -82,6 +83,7 @@ export async function gather(results: readonly CheckedSignature[], titles: reado
         title: titles[index],
         covers: result.covers,
         coversToEndOfFile: result.coversToEndOfFile,
+        onlyCheckingDataAfter: result.onlyCheckingDataAfter,
         hasCertificate: result.certificate !== null,
         certificate: await standingOf(result, independent ?? result.time, source),
         timeIsIndependent: independent !== null,
@@ -174,7 +176,7 @@ export function conditions(evidence: readonly Evidence[]): Condition[] {
     },
     {
       id: 'nothing-after',
-      title: 'Nothing was added after that',
+      title: 'The document was not changed after that',
       ...nothingAfter(byReach.at(-1)),
     },
   ];
@@ -197,9 +199,11 @@ function nothingAfter(last: Evidence | undefined): { standing: Standing; details
   // One that no longer matches cannot say where the file ended when it was made.
   if (last.verdict !== 'intact') return { standing: 'cannot', details: [`${last.title} does not hold, so it cannot show what came after it.`] };
   if (last.coversToEndOfFile) return { standing: 'met', details: [] };
+  if (last.onlyCheckingDataAfter)
+    return { standing: 'met', details: ['Only checking data was added after the last one: certificates and revocation answers.'] };
   return {
     standing: 'missing',
-    details: ['Something was added after the last one. Some programs add checking data there, which this check does not tell apart from a change.'],
+    details: ['Something was added after the last one, and this check could not tell that it is only checking data.'],
   };
 }
 

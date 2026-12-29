@@ -32,6 +32,7 @@
  * interesting failure — a document altered after signing — is caught by (1)
  * regardless.
  */
+import { onlyCheckingDataAfter } from '../../../../../../app/src/site/checking-data';
 import type { Certificate, SignedData } from 'pkijs';
 
 import type { ChainLink } from '../certificate/read/chain';
@@ -141,6 +142,11 @@ export interface CheckedSignature {
   readonly timestamps: readonly AttachedTimestamp[];
   readonly coversToEndOfFile: boolean;
   /**
+   * What follows this one is only certificates and revocation answers, kept so that it can be
+   * checked later. The document itself is untouched. False also when that could not be told.
+   */
+  readonly onlyCheckingDataAfter: boolean;
+  /**
    * The whole file was written out again after this was made, so what it covered cannot be
    * pointed at any more. Such a one never holds, and `covers` is 0.
    */
@@ -169,6 +175,8 @@ async function checkOne(pdf: Uint8Array, signature: FoundSignature): Promise<Che
     location: signature.location,
     name: signature.name,
     coversToEndOfFile: signature.coversToEndOfFile,
+    onlyCheckingDataAfter:
+      !signature.coversToEndOfFile && !signature.displaced && onlyCheckingDataAfter(pdf, signature.byteRange[2] + signature.byteRange[3]),
     displaced: signature.displaced === true,
     covers: signature.byteRange[1] + signature.byteRange[3],
   };
