@@ -108,6 +108,23 @@ export async function upgradeProof(
 }
 
 /**
+ * Complete a pending proof somebody brought along, if a block has confirmed it since.
+ *
+ * `upgradeProof` contacts whatever address the proof names, and this proof may be a stranger's, so
+ * it is asked only when every calendar in it is one of ours. Otherwise, or when nothing changed,
+ * the proof comes back as it was.
+ */
+export async function completeProof(timestamp: Timestamp): Promise<{ timestamp: Timestamp; ots: Uint8Array | null }> {
+  const ours = new Set(CALENDAR_URLS.map((u) => u.origin));
+  const leaves = collectLeaves(timestamp.tree);
+  const pending = leaves.filter((l) => l.type === 'pending');
+  // One block is enough: a proof that has it needs nobody.
+  if (leaves.some(isBitcoin) || pending.length === 0 || !pending.every((l) => ours.has(l.url.origin))) return { timestamp, ots: null };
+  const { timestamp: upgraded, ots, changed } = await upgradeProof(timestamp);
+  return changed ? { timestamp: upgraded, ots } : { timestamp, ots: null };
+}
+
+/**
  * Determine the status of a proof, checking any Bitcoin attestation against
  * public block explorers.
  *

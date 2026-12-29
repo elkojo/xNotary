@@ -607,7 +607,8 @@
             That the file matches the certificate's fingerprint byte for byte, and the proof checks
             out against Bitcoin as far as it could be checked. Nothing more: not who signed — that
             is Certificate 2 — and nothing about what the document says or means. Checking the
-            timestamp only asks public block explorers about a block that is already public; the
+            timestamp only asks public block explorers about a block that is already public and, for a
+            pending proof, the timestamp calendars whether they have one; the
             files themselves are read on your device.
           </div>
         </details>

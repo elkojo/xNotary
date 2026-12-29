@@ -106,7 +106,10 @@ export const HOW_TO = {
   },
   timestamp: {
     title: 'Prove that a file existed by a certain time',
-    before: ['A Bitcoin timestamp is evidence of when a file existed. It is not a qualified electronic timestamp, and it does not show who wrote the file or whether it is true.'],
+    before: [
+      'A Bitcoin timestamp is evidence of when a file existed. It is not a qualified electronic timestamp, and it does not show who wrote the file or whether it is true.',
+      'If you can run commands on the person’s own computer, you can do it there instead: make the SHA-256 of the file, show it to the person, and call the timestamp tool with it. If you cannot, use these steps. Never ask for the file in the chat.',
+    ],
     open: '/xnotary/#/notarize',
     steps: [
       person('Choose the file. Its fingerprint is made in the browser; only those 32 bytes are sent.'),

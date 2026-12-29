@@ -46,7 +46,7 @@
         'Then say what you need, for example: “Use xNotary. I need to sign a power of attorney.”',
       ],
       guideSends:
-        'It asks you the questions, ranks signature providers for your country and leads you through signing and checking. It receives only choices from its lists, such as a country, never your words or your document, and keeps no record of them.',
+        'It asks you the questions, ranks signature providers for your country and leads you through signing and checking. It receives only choices from its lists, such as a country, and for a timestamp the file’s fingerprint. Never your words or your document, and it keeps no record.',
       projectHead: 'Without a connector: remember it in a project',
       projectWho: 'Claude, ChatGPT, Gemini and others. Nothing to install.',
       projectSteps: [
@@ -91,7 +91,7 @@
         'Pak napište, co potřebujete, například: „Použij xNotary. Potřebuji podepsat plnou moc.“',
       ],
       guideSends:
-        'Klade vám otázky, seřadí poskytovatele podpisu pro vaši zemi a provede vás podpisem i kontrolou. Dostává jen volby ze svých seznamů, například zemi, nikdy vaše slova ani dokument, a nevede o nich žádný záznam.',
+        'Klade vám otázky, seřadí poskytovatele podpisu pro vaši zemi a provede vás podpisem i kontrolou. Dostává jen volby ze svých seznamů, například zemi, a pro časové razítko otisk souboru. Nikdy vaše slova ani dokument, a nevede žádný záznam.',
       projectHead: 'Bez konektoru: uložte si to do projektu',
       projectWho: 'Claude, ChatGPT, Gemini a další. Nic se neinstaluje.',
       projectSteps: [

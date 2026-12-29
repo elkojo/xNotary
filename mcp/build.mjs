@@ -20,6 +20,8 @@ await build({
   format: 'esm',
   platform: 'neutral',
   target: 'es2022',
+  // What the site's files import is looked up here too: the site's packages may not be installed.
+  nodePaths: [at('node_modules')],
   // Not the site's tsconfig, which needs the site's packages installed.
   tsconfigRaw: '{}',
   mainFields: ['module', 'main'],

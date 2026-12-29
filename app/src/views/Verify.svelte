@@ -14,7 +14,8 @@
   import { extractOtsAttachment } from '../lib/certificate1';
   import { formatBytes } from '../site/size';
   import { bytesEqual, groupHex, sha256File, toHex } from '../lib/hash';
-  import { checkStatus, describeProof, digestOf, parseOts, type OtsStatus } from '../lib/ots';
+  import { checkStatus, completeProof, describeProof, digestOf, parseOts, type OtsStatus } from '../lib/ots';
+  import { downloadBytes } from '../lib/download';
   import { utcStamp } from '../lib/time';
 
   let documentFile = $state<File | null>(null);
@@ -29,6 +30,8 @@
     status: OtsStatus;
     proofText: string;
     proofSource: string;
+    /** The proof with its Bitcoin block added, when the one brought along was still pending. */
+    completed: Uint8Array | null;
   } | null>(null);
 
   function reset() {
@@ -58,12 +61,15 @@
     reset();
     try {
       const { ots, source } = await readProof(proofFile);
-      const timestamp = parseOts(ots);
+      const brought = parseOts(ots);
 
       const documentDigest = await sha256File(documentFile);
-      const proofDigest = digestOf(timestamp);
+      const proofDigest = digestOf(brought);
       const hashMatches = bytesEqual(documentDigest, proofDigest);
 
+      const { timestamp, ots: completed } = hashMatches
+        ? await completeProof(brought)
+        : { timestamp: brought, ots: null };
       const status = await checkStatus(timestamp);
 
       outcome = {
@@ -73,6 +79,7 @@
         status,
         proofText: describeProof(timestamp),
         proofSource: source,
+        completed,
       };
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
@@ -104,7 +111,8 @@
       <span class="secure-note"
         >Checked in this browser<Info more="#/help/verified"
           >Both files are read on this device. Checking the timestamp only asks public block
-          explorers about a block that is already public.</Info
+          explorers about a block that is already public and, for a pending proof, the timestamp calendars whether
+          they have one.</Info
         ></span
       >
     </div>
@@ -233,6 +241,22 @@
                 </div>
               {/if}
             </div>
+
+            {#if outcome.completed && outcome.status.kind === 'confirmed'}
+              <div class="notice">
+                <strong>The proof was pending and is now complete.</strong>
+                Keep the completed one: it no longer needs the calendars.
+                <div class="action-group" style="margin-top:10px">
+                  <button
+                    class="button small dark"
+                    onclick={() =>
+                      outcome?.completed &&
+                      downloadBytes(outcome.completed, `${documentFile?.name}.ots`, 'application/vnd.opentimestamps.ots')}
+                    >Save the completed proof</button
+                  >
+                </div>
+              </div>
+            {/if}
 
             <details class="raw">
               <summary>Verify without xNotary</summary>

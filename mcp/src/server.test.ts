@@ -38,17 +38,17 @@ describe('what may come in', () => {
     if (schema.type === 'array') return [...(schema.maxItems <= 12 ? [] : [`${path}: no limit`]), ...freeText(schema.items, `${path}[]`)];
     if (schema.enum || schema.const !== undefined) return [];
     if (schema.type === 'integer') return schema.maximum <= 20 ? [] : [`${path}: any number`];
-    if (schema.type === 'string') return schema.pattern === '^[A-Z]{2}$' ? [] : [`${path}: text`];
+    if (schema.type === 'string') return ['^[A-Z]{2}$', '^[0-9a-f]{64}$'].includes(schema.pattern) ? [] : [`${path}: text`];
     return [`${path}: ${JSON.stringify(schema)}`];
   }
 
-  it('is a listed value, a small number or a country code, in every tool a client sees', async () => {
+  it('is a listed value, a small number, a country code or a fingerprint, in every tool a client sees', async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(Object.keys(INPUTS).sort());
     for (const tool of tools) {
       expect(freeText(tool.inputSchema, tool.name)).toEqual([]);
-      expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+      expect(tool.annotations).toMatchObject({ readOnlyHint: tool.name !== 'timestamp', destructiveHint: false });
     }
   });
 
@@ -103,7 +103,7 @@ describe('over the wire', () => {
     expect(text(result)).toMatch(/must be a number from 1 to/);
   });
 
-  it('calls nobody and logs nothing', async () => {
+  it('calls nobody except for a timestamp, and logs nothing', async () => {
     const fetched = vi.spyOn(globalThis, 'fetch');
     const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) => vi.spyOn(console, m));
     const { client } = await connect();
