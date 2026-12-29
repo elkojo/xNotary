@@ -137,3 +137,22 @@ jobs:
       - name: Check the certificate proof stayed self-contained
         # Cheap guard on principle 3: a Certificate 1 must carry its own proof.
         run: npx vitest run src/lib/certificate1.test.ts
+
+  guide:
+    # The hosted guide for AI assistants (mcp/). Its own job: the MCP SDK needs a newer Node than
+    # the site's floor.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build

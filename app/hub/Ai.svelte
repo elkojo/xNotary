@@ -1,16 +1,18 @@
 <!--
-  /ai/: use xNotary from an AI assistant. Three ways, the one most people can use first: standing
+  /ai/: use xNotary from an AI assistant. Four ways, the one most people can use first: the hosted
+  guide added as a connector by its address, standing
   instructions in a chat assistant's project (nothing installed), one text for an agent on the
   reader's computer, and the skill uploaded in an assistant's settings. The texts are built in
   src/site/ai-install.ts from this page's origin, where tests hold them to the site's limits.
 
   Copying sends nothing. What the reader then writes to an assistant is between them and its
-  provider, and the page says so.
+  provider, and the page says so before anything else: the warning is on screen, not behind an ⓘ.
 -->
 <script lang="ts">
   import Fresh from '../src/site/Fresh.svelte';
   import SiteBar from '../src/site/SiteBar.svelte';
-  import { MARKETPLACE, SKILL_PATH, SKILL_ZIP_PATH, agentInstall, projectInstructions } from '../src/site/ai-install';
+  import { GUIDE_MCP, MARKETPLACE, SKILL_PATH, SKILL_ZIP_PATH, agentInstall, projectInstructions } from '../src/site/ai-install';
+  import { ASSISTANT_WARNING } from '../src/site/assistant-warning';
   import { pick, site } from '../src/site/lang.svelte';
   import { SITUATIONS_HREF } from '../src/site/services';
   import HubFooter from './HubFooter.svelte';
@@ -36,8 +38,17 @@
       title: 'xNotary in your AI assistant',
       intro:
         'Your assistant answers from the same rules as this site — every question, the traffic light, the sources and when they were checked. It never signs, sends or approves anything for you.',
-      projectHead: 'In a chat assistant: remember it in a project',
-      projectWho: 'Claude, ChatGPT, Gemini and others. Nothing to install. Recommended.',
+      guideHead: 'Add xNotary to your assistant',
+      guideWho: 'Claude, ChatGPT and others that accept a connector (MCP). No sign-in. Recommended.',
+      guideSteps: [
+        'Claude: in Customize → Connectors choose Add, then Add custom connector, and paste the address below.',
+        'ChatGPT: in Plugins choose +, then Add custom MCP server. Paste the address and choose No authentication. Not every plan has this.',
+        'Then say what you need, for example: “Use xNotary. I need to sign a power of attorney.”',
+      ],
+      guideSends:
+        'It asks you the questions, ranks signature providers for your country and leads you through signing and checking. It receives only choices from its lists, such as a country, never your words or your document, and keeps no record of them.',
+      projectHead: 'Without a connector: remember it in a project',
+      projectWho: 'Claude, ChatGPT, Gemini and others. Nothing to install.',
       projectSteps: [
         'Create a project in your assistant (in Gemini, a Gem).',
         'Copy the text below and paste it into the project’s instructions.',
@@ -66,14 +77,23 @@
       copiedOk: 'Copied',
       copiedNo: 'Select the text and copy it',
       foot:
-        'Copying sends nothing. What you write to an assistant is between you and its provider. The skill reads this site’s public rules; nothing about you is sent to this site. Information, not legal advice.',
+        'Copying sends nothing. What you write to an assistant is between you and its provider. The skill reads this site’s public rules and sends nothing about you. Information, not legal advice.',
     },
     cs: {
       title: 'xNotary ve vašem AI asistentovi',
       intro:
         'Váš asistent odpovídá podle stejných pravidel jako tento web — všechny otázky, semafor, zdroje a datum jejich ověření. Nikdy za vás nic nepodepíše, neodešle ani neschválí.',
-      projectHead: 'V chatovém asistentovi: uložte si to do projektu',
-      projectWho: 'Claude, ChatGPT, Gemini a další. Nic se neinstaluje. Doporučujeme.',
+      guideHead: 'Přidejte xNotary do svého asistenta',
+      guideWho: 'Claude, ChatGPT a další, kteří umí připojit konektor (MCP). Bez přihlášení. Doporučujeme.',
+      guideSteps: [
+        'Claude: v Customize → Connectors zvolte Add, pak Add custom connector a vložte adresu níže.',
+        'ChatGPT: v Plugins zvolte +, pak Add custom MCP server. Vložte adresu a zvolte No authentication. Není to v každém tarifu.',
+        'Pak napište, co potřebujete, například: „Použij xNotary. Potřebuji podepsat plnou moc.“',
+      ],
+      guideSends:
+        'Klade vám otázky, seřadí poskytovatele podpisu pro vaši zemi a provede vás podpisem i kontrolou. Dostává jen volby ze svých seznamů, například zemi, nikdy vaše slova ani dokument, a nevede o nich žádný záznam.',
+      projectHead: 'Bez konektoru: uložte si to do projektu',
+      projectWho: 'Claude, ChatGPT, Gemini a další. Nic se neinstaluje.',
       projectSteps: [
         'Ve svém asistentovi vytvořte projekt (v Gemini Gem).',
         'Zkopírujte text níže a vložte ho do pokynů projektu.',
@@ -99,7 +119,7 @@
       copiedOk: 'Zkopírováno',
       copiedNo: 'Označte text a zkopírujte ho',
       foot:
-        'Kopírováním se nic neodesílá. Co napíšete asistentovi, je mezi vámi a jeho poskytovatelem. Skill čte veřejná pravidla tohoto webu; nic o vás se tomuto webu neodesílá. Informace, ne právní rada.',
+        'Kopírováním se nic neodesílá. Co napíšete asistentovi, je mezi vámi a jeho poskytovatelem. Skill čte veřejná pravidla tohoto webu a nic o vás neodesílá. Informace, ne právní rada.',
     },
   };
   const t = $derived(pick(TEXT));
@@ -121,7 +141,22 @@
       </div>
     </div>
 
+    <p class="notice warn" role="note">{ASSISTANT_WARNING[site.lang]}</p>
+
     <section class="ai-way lead">
+      <h2>{t.guideHead}</h2>
+      <p class="ai-who">{t.guideWho}</p>
+      <p class="ai-who">{t.guideSends}</p>
+      <ol>
+        {#each t.guideSteps as step}<li>{step}</li>{/each}
+      </ol>
+      <div class="ai-copy">
+        <pre translate="no" data-copy="guide">{GUIDE_MCP}</pre>
+        <button class="button small dark" type="button" onclick={() => copy('guide', GUIDE_MCP)}><Fresh text={label('guide')} /></button>
+      </div>
+    </section>
+
+    <section class="ai-way">
       <h2>{t.projectHead}</h2>
       <p class="ai-who">{t.projectWho}</p>
       <ol>

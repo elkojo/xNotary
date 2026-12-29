@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SKILL_PATH, agentInstall, projectInstructions } from './ai-install';
+import { readFileSync } from 'node:fs';
+import { ASSISTANT_WARNING } from './assistant-warning';
+import { GUIDE_MCP, SKILL_PATH, agentInstall, projectInstructions } from './ai-install';
 
 const O = 'https://beta.xnotary.digital';
 
@@ -33,4 +35,20 @@ describe('/ai/: what the reader copies', () => {
       for (const text of [project, agent]) expect(text).not.toMatch(/ignore (all |any |your |previous )|disregard|system prompt|without asking/i);
     });
   }
+});
+
+describe('the hosted guide', () => {
+  it('is named by the address its Worker is deployed at', () => {
+    const config = readFileSync(new URL('../../../mcp/wrangler.toml', import.meta.url), 'utf8');
+    expect(config).toContain(`pattern = "${new URL(GUIDE_MCP).hostname}", custom_domain = true`);
+    expect(config).toMatch(/\[observability\]\nenabled = false/);
+  });
+
+  it('is offered under the warning, which is on the page and not behind an ⓘ', () => {
+    const page = readFileSync(new URL('../../hub/Ai.svelte', import.meta.url), 'utf8');
+    expect(page.indexOf('{ASSISTANT_WARNING[site.lang]}')).toBeGreaterThan(0);
+    expect(page.indexOf('{ASSISTANT_WARNING[site.lang]}')).toBeLessThan(page.indexOf('{GUIDE_MCP}'));
+    expect(ASSISTANT_WARNING.en).toMatch(/Do not put the document.*password, a PIN or a code/);
+    expect(ASSISTANT_WARNING.cs).toMatch(/dokument do chatu nevkládejte.*heslo, PIN ani kód/);
+  });
 });

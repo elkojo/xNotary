@@ -1,0 +1,49 @@
+# The guide for AI assistants
+
+An MCP server at `https://mcp.xnotary.digital/mcp`, on Cloudflare Workers. It lets a person's own
+AI assistant lead them through a task: which route it needs, which provider can give them a
+qualified signature, and the steps for signing, checking and timestamping on the site.
+
+It is the one exception to "no backend", and holds only while all of this is true:
+
+- **It never receives a document, a name or text.** Every input is a value from a list, a small
+  number or a two-letter country code. Unknown fields are refused, and a request over 8 KB is too.
+- **It keeps nothing and logs nothing.** No session, no cookie, no database, no secret; Cloudflare's
+  logs for it are off in `wrangler.toml`. As with any website, Cloudflare handles the connection.
+- **It calls nobody.** It answers from the site's rules, bundled when it is built.
+- **The site works without it.**
+- **It says what an assistant must not do:** no document in the chat, no password, PIN or code, and
+  no signature approved for the person.
+
+The tests in `src/` hold these. `how_to` quotes the labels on the screens, and a test fails when a
+screen is renamed.
+
+| Tool | Answers |
+|---|---|
+| `list_situations` | The warning, and the kinds of task |
+| `next_step` | The next question or, after the last one, the outcome with its sources |
+| `rank_providers` | Qualified providers that accept an ID card or passport from a country |
+| `how_to` | The steps of a task, each marked as the person's or the assistant's |
+
+## Work on it
+
+Node 20 or newer; the site itself stays on 18.
+
+```bash
+npm ci
+npm run check && npm test
+npm run build                         # dist/worker.js
+npx wrangler@4 dev --port 8799        # the real runtime, at http://localhost:8799/mcp
+```
+
+Always start it once in the real runtime before a release: tests in Node cannot show a Worker that
+Cloudflare refuses to start.
+
+## Deploy
+
+Build from the release tag, then `npx wrangler@4 deploy` with the account that has the
+xnotary.digital zone; the custom domain is in `wrangler.toml`. Deploy it **before** the site, because
+`/ai/` names its address, and again with every release, because the rules are inside it.
+
+Any web page may call it (`Access-Control-Allow-Origin: *`): there is no session or secret to
+borrow, and everybody gets the same answers.

@@ -1,0 +1,18 @@
+# The hosted guide for AI assistants. `npm run build` first; this deploys dist/worker.js as it is.
+name = "xnotary-guide"
+main = "dist/worker.js"
+no_bundle = true
+compatibility_date = "2026-12-01"
+
+# Only at its own address: no second, forgotten one on workers.dev.
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "mcp.xnotary.digital", custom_domain = true }]
+
+# No logs of what people ask. Do not turn this on: /ai/ and the README say it is off.
+[observability]
+enabled = false
+
+[vars]
+# Where the links in its answers lead.
+SITE = "https://xnotary.digital"

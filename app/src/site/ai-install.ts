@@ -3,7 +3,8 @@
  * page's own origin (so the beta points to the beta), and tested — they are what an assistant
  * will act on, so they must carry the site's limits and nothing that reads like a trick.
  *
- * Three ways, simplest first:
+ * Four ways, simplest first:
+ * - the hosted guide (mcp/), added as a connector by its address;
  * - a project's standing instructions (Claude, ChatGPT, Gemini…): nothing is installed;
  * - the skill, uploaded in the assistant's settings, from /ai/xnotary-skill.zip;
  * - one text pasted into an agent that works on the reader's computer (Claude Code, Codex,
@@ -16,6 +17,11 @@ export const AI_HREF = '/ai/';
 export const SKILL_PATH = '/ai/xnotary/SKILL.md';
 /** The same, zipped as one `xnotary/` folder, for assistants that take an upload. */
 export const SKILL_ZIP_PATH = '/ai/xnotary-skill.zip';
+/**
+ * The hosted guide. One address on every origin, so the beta names it too: it serves the rules of
+ * the last release deployed there, and holds nothing that could differ between readers.
+ */
+export const GUIDE_MCP = 'https://mcp.xnotary.digital/mcp';
 export const MARKETPLACE = 'elkojo/xNotary';
 
 /** For a project's instructions, a Gem, or custom instructions: answers from the rules, every time. */

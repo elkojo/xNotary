@@ -71,7 +71,8 @@ These are constraints, not aspirations. Each one is enforced somewhere in the co
 
 1. **Self-custody.** Files never leave your device. Hashing is client-side; only the digest goes
    to calendar servers.
-2. **No backend.** A pure static SPA. No accounts, no database, no server state. *(Proven
+2. **No backend.** A pure static SPA. No accounts, no database, no server state. The optional
+   [guide for AI assistants](mcp/README.md) is a separate server that never gets a file or a name. *(Proven
    against real browser CORS behaviour — see [docs/m0-spike.md](docs/m0-spike.md).)*
 3. **Nothing is retained.** xNotary keeps no copy of anything, anywhere — not your documents, not
    your certificates. There is no server to keep them on. Certificate 2 is built in the tab and

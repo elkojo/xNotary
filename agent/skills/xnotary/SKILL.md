@@ -10,8 +10,8 @@ xNotary.digital publishes a decision engine for document tasks and runs document
 browser. You use the same engine here: read the rules, ask the person the same questions, report
 the same outcome — and hand the person to the site for any step they must take themselves.
 
-This skill holds no data of its own and calls no server of xNotary's: there is none. Everything
-it reads is a static file, and the only network calls for a timestamp go to public OpenTimestamps
+This skill holds no data of its own and calls no server of xNotary's. Everything it reads is a
+static file, and the only network calls for a timestamp go to public OpenTimestamps
 calendars, carrying a 32-byte digest.
 
 ## Rules that hold in every case
@@ -21,6 +21,7 @@ calendars, carrying a 32-byte digest.
    irreversible without their explicit confirmation of that exact act.
 2. **The file stays local.** Hash it on their machine. Never upload a document, not even to
    "check" it. Only the SHA-256 digest may leave the device.
+   Do not ask for the document in the chat, and never ask for a password, a PIN or a code.
 3. **Never claim more than was verified.** Report each outcome with its traffic light, its
    sources and their `checked` date. "Not verified" and "ask the recipient" are valid answers.
    Never turn an unknown into a green.
