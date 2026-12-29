@@ -13,6 +13,16 @@ routes = [{ pattern = "mcp.xnotary.digital", custom_domain = true }]
 [observability]
 enabled = false
 
+# Timestamps in one minute at one Cloudflare location, for everybody together: the calendars are
+# run by volunteers. One counter, so nobody's address is used to count.
+[[ratelimits]]
+name = "STAMPS"
+namespace_id = "2026"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
 [vars]
 # Where the links in its answers lead.
 SITE = "https://xnotary.digital"

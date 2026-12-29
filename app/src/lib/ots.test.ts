@@ -8,12 +8,12 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { newTree, type Timestamp, type Tree } from '@vitrified/typescript-opentimestamps';
 
 import { toHex } from './hash';
-import { OtsError, checkStatus, digestOf, parseOts } from './ots';
+import { CALENDAR_URLS, OtsError, checkStatus, completeProof, digestOf, parseOts } from './ots';
 
 const referenceOts = new Uint8Array(
   readFileSync(fileURLToPath(new URL('../spikes/fixtures/reference.ots', import.meta.url))),
@@ -115,5 +115,41 @@ describe('parseOts', () => {
 
   it('throws an OtsError on input that is not a proof', () => {
     expect(() => parseOts(new TextEncoder().encode('not a timestamp'))).toThrow(OtsError);
+  });
+});
+
+describe('completeProof', () => {
+  afterEach(() => vi.restoreAllMocks());
+  const pendingAt = (...urls: string[]) =>
+    timestampWith((tree) => urls.forEach((url) => tree.leaves.add({ type: 'pending', url: new URL(url) })));
+  /** A calendar's answer once a block has confirmed: a Bitcoin attestation at height 800000. */
+  const confirmed = new Uint8Array([0x00, 0x05, 0x88, 0x96, 0x0d, 0x73, 0xd7, 0x19, 0x01, 0x03, 0x80, 0xea, 0x30]);
+
+  it('adds the block a calendar of ours has since found', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(confirmed));
+    const { timestamp, ots } = await completeProof(pendingAt(CALENDAR_URLS[0].href));
+    expect([...timestamp.tree.leaves.values()]).toEqual([{ type: 'bitcoin', height: 800000 }]);
+    expect(toHex(digestOf(parseOts(ots!)))).toBe('00'.repeat(32));
+  });
+
+  it('leaves the proof as it was while there is no block', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('', { status: 404 }));
+    const brought = pendingAt(CALENDAR_URLS[0].href);
+    expect(await completeProof(brought)).toEqual({ timestamp: brought, ots: null });
+  });
+
+  it('asks nobody about a proof that already has its block', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch');
+    const brought = pendingAt(CALENDAR_URLS[0].href);
+    brought.tree.leaves.add({ type: 'bitcoin', height: 800000 });
+    expect((await completeProof(brought)).ots).toBeNull();
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
+  it("contacts no address of a stranger's proof, not even beside one of ours", async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch');
+    for (const urls of [['https://attacker.example/'], [CALENDAR_URLS[0].href, 'https://attacker.example/']])
+      expect((await completeProof(pendingAt(...urls))).ots).toBeNull();
+    expect(fetched).not.toHaveBeenCalled();
   });
 });

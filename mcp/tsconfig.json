@@ -10,7 +10,12 @@
     "noUnusedParameters": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    // The site's ots.ts and hash.ts import them, and the site's packages may not be installed.
+    "paths": {
+      "@noble/hashes/*": ["./node_modules/@noble/hashes/*"],
+      "@vitrified/typescript-opentimestamps": ["./node_modules/@vitrified/typescript-opentimestamps"]
+    }
   },
   "include": ["src/**/*.ts"]
 }

@@ -363,7 +363,7 @@ Information, not legal advice. This site performs no official act: it does not o
 
 ## Guide a person with tools
 
-- MCP server: https://mcp.xnotary.digital/mcp (Streamable HTTP, no sign-in, read-only). The same rules as tools: the questions one by one, signature providers by country, and the steps of each task on this site. It takes only listed values, never a document, a name or text, and keeps nothing.
+- MCP server: https://mcp.xnotary.digital/mcp (Streamable HTTP, no sign-in). The same rules as tools: the questions one by one, signature providers by country, and the steps of each task on this site. It takes only listed values, never a document, a name or text, and keeps nothing. Its \`timestamp\` takes the SHA-256 of a file, made on the user's computer, and returns the .ots proof.
 
 ## Rules for agents
 

@@ -7,10 +7,13 @@ qualified signature, and the steps for signing, checking and timestamping on the
 It is the one exception to "no backend", and holds only while all of this is true:
 
 - **It never receives a document, a name or text.** Every input is a value from a list, a small
-  number or a two-letter country code. Unknown fields are refused, and a request over 8 KB is too.
+  number, a two-letter country code or, for a timestamp, a file's SHA-256. Unknown fields are refused, and a request over 8 KB is too.
 - **It keeps nothing and logs nothing.** No session, no cookie, no database, no secret; Cloudflare's
   logs for it are off in `wrangler.toml`. As with any website, Cloudflare handles the connection.
-- **It calls nobody.** It answers from the site's rules, bundled when it is built.
+- **It calls nobody, except for a timestamp.** It answers from the site's rules, bundled when it is
+  built. A timestamp sends the fingerprint, salted and hashed again, to the site's three public
+  calendars. They are run by volunteers, so `[[ratelimits]]` in `wrangler.toml` caps it for
+  everybody together, without counting anybody's address.
 - **The site works without it.**
 - **It says what an assistant must not do:** no document in the chat, no password, PIN or code, and
   no signature approved for the person.
@@ -24,6 +27,10 @@ screen is renamed.
 | `next_step` | The next question or, after the last one, the outcome with its sources |
 | `rank_providers` | Qualified providers that accept an ID card or passport from a country |
 | `how_to` | The steps of a task, each marked as the person's or the assistant's |
+| `timestamp` | A pending `.ots` for a SHA-256, for assistants that can run commands on the person's computer |
+
+A person in a plain chat has no way to make a fingerprint there, so `how_to` leads them to the site,
+which makes it in the browser and stamps in the same step.
 
 ## Work on it
 
@@ -38,6 +45,9 @@ npx wrangler@4 dev --port 8799        # the real runtime, at http://localhost:87
 
 Always start it once in the real runtime before a release: tests in Node cannot show a Worker that
 Cloudflare refuses to start.
+
+The OpenTimestamps library (LGPL) runs only on the server here and is not handed to anybody; in the
+browser it stays a separate file (`docs/relinking.md`).
 
 ## Deploy
 

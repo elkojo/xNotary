@@ -2,9 +2,9 @@
  * The hosted guide: https://mcp.xnotary.digital/mcp, on Cloudflare Workers.
  *
  * The one exception to "no backend" (owner's decision, 2026-12-29), and it stays one only while
- * this holds: it takes no document and no personal data, keeps nothing, calls nobody, holds no
- * secret, and the site works without it. Every request is answered from the rules in this file's
- * bundle. Nothing is logged here, and wrangler.toml keeps Cloudflare's own logs of it off.
+ * this holds: it takes no document and no personal data, keeps nothing, holds no secret,
+ * and the site works without it. Every request is answered from the rules in this file's bundle,
+ * except a timestamp: that sends a fingerprint, salted, to the site's three public calendars. Nothing is logged here, and wrangler.toml keeps Cloudflare's own logs of it off.
  *
  * Export nothing here but the handler: the runtime refuses to start a Worker that exports a number.
  */
@@ -46,7 +46,7 @@ Add https://mcp.xnotary.digital/mcp to your assistant as a connector, without si
 How: ${site.origin}/ai/
 
 It answers from the public rules of ${site.origin}/situations/. It takes no document, no name and
-no text, only choices from a list. It stores nothing and keeps no log.
+no text, only choices from a list and, for a timestamp, a file's fingerprint. It stores nothing and keeps no log.
 
 Source code, AGPL-3.0-or-later: https://github.com/elkojo/xNotary (folder mcp/)
 `;
@@ -54,7 +54,7 @@ Source code, AGPL-3.0-or-later: https://github.com/elkojo/xNotary (folder mcp/)
 const silent = { debug() {}, info() {}, warn() {}, error() {}, log() {} };
 
 export default {
-  async fetch(request: Request, env: { SITE?: string } = {}): Promise<Response> {
+  async fetch(request: Request, env: { SITE?: string; STAMPS?: { limit(options: { key: string }): Promise<{ success: boolean }> } } = {}): Promise<Response> {
     const site: Site = { origin: (env.SITE ?? 'https://xnotary.digital').replace(/\/$/, ''), version: VERSION, build: BUILD };
     const { pathname } = new URL(request.url);
 
@@ -63,8 +63,9 @@ export default {
     if (pathname !== '/mcp') return finish(new Response('Not found\n', { status: 404 }));
     if (request.method === 'OPTIONS') return finish(new Response(null, { status: 204 }));
 
+    const mayStamp = async () => (env.STAMPS ? (await env.STAMPS.limit({ key: 'all' })).success : true);
     // Nothing is reported: an error may quote what was sent.
-    const handler = createMcpHandler(() => createServer(site), {
+    const handler = createMcpHandler(() => createServer(site, mayStamp), {
       responseMode: 'json',
       maxRequestBodySize: MAX_BODY,
       maxSubscriptions: 1,
