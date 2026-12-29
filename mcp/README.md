@@ -43,15 +43,16 @@ npm run build                         # dist/worker.js
 npx wrangler@4 dev --port 8799        # the real runtime, at http://localhost:8799/mcp
 ```
 
-Always start it once in the real runtime before a release: tests in Node cannot show a Worker that
-Cloudflare refuses to start.
+`./smoke.sh` starts the build in the real runtime and asks it one question; the release does it too.
+Tests in Node cannot show a Worker that Cloudflare refuses to start.
 
 The OpenTimestamps library (LGPL) runs only on the server here and is not handed to anybody; in the
 browser it stays a separate file (`docs/relinking.md`).
 
 ## Deploy
 
-Build from the release tag, then `npx wrangler@4 deploy` with the account that has the
+Take `xnotary-vX.Y.Z-guide.zip` from the release: it holds the tested `dist/worker.js` and its
+`wrangler.toml`. Unpack it and run `npx wrangler@4 deploy` there, with the account that has the
 xnotary.digital zone; the custom domain is in `wrangler.toml`. Deploy it **before** the site, because
 `/ai/` names its address, and again with every release, because the rules are inside it.
 

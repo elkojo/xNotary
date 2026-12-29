@@ -258,9 +258,39 @@ jobs:
           # that were tested, rather than rebuilt from a moving toolchain.
           retention-days: 90
 
+  guide:
+    name: Hosted guide for AI assistants (Cloudflare Worker)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The Worker names the exact source it was built from, as the site does.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Start it in Cloudflare's runtime
+        run: ./smoke.sh
+      - name: Stage what whoever deploys it needs, and nothing else
+        run: mkdir -p ../guide/dist && cp dist/worker.js ../guide/dist/ && cp wrangler.toml README.md ../guide/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xnotary-guide
+          path: guide
+          retention-days: 90
+
   release:
     name: GitHub release
-    needs: production
+    needs: [production, guide]
     # Only a tag names a version. A workflow_dispatch on a branch has nothing to
     # release and must not invent one.
     if: startsWith(github.ref, 'refs/tags/v')
@@ -280,12 +310,19 @@ jobs:
           name: xnotary-dist
           path: dist
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: xnotary-guide
+          path: guide
+
       - name: Package the build for the release page
         # Attaching the built site means whoever deploys it can take it from the
         # release rather than digging a 90-day artifact out of a workflow run.
         # It is also the object the AGPL and LGPL notices inside it describe,
         # published next to the source it was built from.
-        run: cd dist && zip -qr "../xnotary-${GITHUB_REF_NAME}-dist.zip" .
+        run: |
+          (cd dist && zip -qr "../xnotary-${GITHUB_REF_NAME}-dist.zip" .)
+          (cd guide && zip -qr "../xnotary-${GITHUB_REF_NAME}-guide.zip" .)
 
       - name: Publish the release
         env:
@@ -293,6 +330,7 @@ jobs:
         run: |
           TAG="$GITHUB_REF_NAME"
           ZIP="xnotary-$TAG-dist.zip"
+          GUIDE="xnotary-$TAG-guide.zip"
 
           # Same reason as the gating job: the checked-out tag ref points at the
           # commit, so the message has to be fetched before it can be read.
@@ -302,7 +340,7 @@ jobs:
           # overwriting notes a human may have edited on the release since.
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "::notice::Release $TAG already exists — refreshing the build, leaving the notes alone"
-            gh release upload "$TAG" "$ZIP" --clobber
+            gh release upload "$TAG" "$ZIP" "$GUIDE" --clobber
             exit 0
           fi
 
@@ -330,7 +368,7 @@ jobs:
             --title "$TITLE" \
             --notes-file notes.txt \
             --prerelease \
-            "$ZIP"
+            "$ZIP" "$GUIDE"
 
   pages-redirect:
     name: Redirect stub on GitHub Pages
